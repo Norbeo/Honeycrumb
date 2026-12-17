@@ -6,7 +6,7 @@ Appli : `com.norbeo.honeycrumb` · dépôt cible : `Norbeo/honeycrumb`.
 ## Démarrage rapide
 ```bash
 npm install
-npm run dev        # navigateur, http://localhost:5173
+npm run dev        # navigateur, http://localhost:5173/game.html
 npm test           # 12 tests unitaires (économie, sauvegarde, méta)
 npm run e2e        # 25 vérifications Playwright (mobile 390x844 et 360x640, EN/FR)
 npm run sim        # simulation d'économie 30 jours -> docs/BALANCE.md
@@ -29,5 +29,8 @@ Déposer des PNG nommés dans `public/assets/` (voir `docs/ART_LIST.md`), `npm r
 Par défaut, **IDs de test Google** : aucune vraie pub, aucun vrai achat. Copier `.env.example` en `.env` et renseigner `VITE_*`, ou utiliser les secrets GitHub ci-dessous.
 
 ## CI GitHub Actions
-- `ci.yml` : tests + build + e2e. `pages.yml` : déploie sur GitHub Pages (Settings → Pages → Source : GitHub Actions). `android.yml` : APK debug, et APK/AAB signés si les secrets existent.
+- `ci.yml` : tests + build + e2e. `android.yml` : APK debug, et APK/AAB signés si les secrets existent.
 - Secrets : `ADMOB_APP_ID`, `ADMOB_REWARDED_ANDROID`, `REVENUECAT_ANDROID_KEY`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` ; variable `PRIVACY_URL`.
+
+## Publier le jeu (GitHub Pages, comme les autres jeux)
+`npm run deploy` construit puis copie le jeu à la racine (`index.html`, `assets/`) ; commit + push sur `main`. Pages : Settings → Pages → Deploy from a branch → `main` / `/ (root)`. La source du jeu est dans `game.html` + `src/`.

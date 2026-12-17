@@ -6,7 +6,8 @@
   "description": "Honeycrumb - cozy chibi idle bakery game (HTML5 Canvas + Vite + Capacitor)",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/make-manifest.mjs && vite build",
+    "build": "node scripts/make-manifest.mjs && vite build && node scripts/finish-build.mjs",
+    "deploy": "npm run build && node scripts/deploy-root.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "node --test tests/*.test.mjs",
     "sim": "node tests/sim.mjs",
