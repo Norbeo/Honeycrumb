@@ -1,0 +1,97 @@
+// Tests unitaires du moteur (node --test). Aucune dépendance navigateur.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newState, migrate } from '../src/core/state.js';
+import * as E from '../src/core/econ.js';
+import * as M from '../src/core/meta.js';
+import { fmt, fmtTime } from '../src/core/format.js';
+import { PRODUCTS, ROOMS, EQUIPMENT, STAFF, ACHIEVEMENTS, GOALS, CFG } from '../src/data/content.js';
+
+test('le contenu est cohérent', () => {
+  assert.equal(PRODUCTS.length, 12); assert.equal(ROOMS.length, 4); assert.equal(EQUIPMENT.length, 16); assert.equal(STAFF.length, 12);
+  for (const p of PRODUCTS) { assert.ok(Number.isFinite(p.cost) && p.cost > 0, p.id); assert.ok(Number.isFinite(p.income) && p.income > 0, p.id); assert.ok(p.growth > 1); }
+  for (const e of EQUIPMENT) assert.ok(Number.isFinite(e.cost), e.id);
+  for (const s of STAFF) assert.ok(Number.isFinite(s.baseCost), s.id);
+  assert.equal(new Set(ACHIEVEMENTS.map((a) => a.id)).size, ACHIEVEMENTS.length, 'ids de succès uniques');
+  assert.equal(new Set(GOALS.map((g) => g.id)).size, GOALS.length);
+});
+
+test('un nouvel état gagne des pièces et jamais de NaN', () => {
+  const s = newState(0); const before = s.coins;
+  for (let i = 0; i < 100; i++) E.tick(s, 1, i * 1000);
+  assert.ok(s.coins > before); assert.ok(Number.isFinite(s.coins)); assert.ok(s.runEarned > 0);
+});
+
+test('le coût cumulé et maxBuyable sont cohérents', () => {
+  const s = newState(0); s.coins = 1e6; const p = PRODUCTS[0];
+  const n = E.maxBuyable(s, p); assert.ok(n > 10);
+  assert.ok(E.costForN(s, p, n) <= s.coins); assert.ok(E.costForN(s, p, n + 1) > s.coins);
+  const got = E.buyProduct(s, 'roll', 'max'); assert.equal(got, n); assert.ok(s.coins >= 0);
+  assert.equal(E.buyProduct(s, 'roll', 10), 0, 'plus assez de pièces -> aucun achat');
+});
+
+test('paliers de niveau x2', () => { assert.equal(E.milestoneMult(24), 1); assert.equal(E.milestoneMult(25), 2); assert.equal(E.milestoneMult(100), 8); });
+
+test('déblocage des salles dans l\'ordre', () => {
+  const s = newState(0); s.coins = 1e30;
+  assert.equal(E.unlockRoom(s, 'terrace'), false, 'impossible de sauter une salle');
+  assert.equal(E.unlockRoom(s, 'tea'), true); assert.equal(s.products.cupcake, 1);
+  assert.equal(E.unlockRoom(s, 'tea'), false, 'pas deux fois');
+});
+
+test('équipement et employés multiplient les revenus de leur salle uniquement', () => {
+  const s = newState(0); s.coins = 1e30; const base = E.roomIncome(s, 'counter', 0);
+  assert.ok(E.buyEquip(s, 'counter.0')); assert.ok(Math.abs(E.roomIncome(s, 'counter', 0) / base - 2) < 1e-9);
+  assert.equal(E.buyEquip(s, 'counter.0'), false);
+  assert.equal(E.buyEquip(s, 'tea.0'), false, 'salle fermée');
+  for (let i = 0; i < 12; i++) E.upgradeStaff(s, 'pip');
+  assert.equal(s.staff.pip, 10, 'niveau max 10');
+});
+
+test('hors ligne : plafonné, 50 %, VIP géré à la collecte', () => {
+  const s = newState(0); s.products.roll = 40; const inc = E.totalIncome(s, 0);
+  const o = E.computeOffline(s, 3 * 3600);
+  assert.equal(o.seconds, 7200); assert.ok(o.capped); assert.ok(Math.abs(o.gain - inc * 7200 * 0.5) < 1e-6);
+  const short = E.computeOffline(s, 600); assert.equal(short.capped, false);
+});
+
+test('rénovation : étoiles sur gains cumulés, remise à zéro, bonus permanent', () => {
+  const s = newState(0); s.lifeEarned = 3e8 * 27; s.runEarned = 1e9; s.coins = 5e9; s.products.cupcake = 9; s.rooms.tea = true; s.staff.pip = 3;
+  assert.equal(E.starsOnReset(s), 3);
+  const mult0 = E.permMult(s); const g = E.renovate(s);
+  assert.equal(g, 3); assert.equal(s.stars, 3); assert.deepEqual(s.products, { roll: 1 }); assert.deepEqual(s.staff, {}); assert.equal(s.runEarned, 0);
+  assert.ok(Math.abs(E.permMult(s) / mult0 - (1 + CFG.starBonus * 3)) < 1e-9);
+  assert.equal(E.starsOnReset(s), 0, 'pas de double comptage');
+  assert.equal(E.renovate(s), 0, 'pas de rénovation sans gain');
+});
+
+test('boost Sugar Rush : x2, plafonné à 1 h', () => {
+  const s = newState(0); const base = E.totalIncome(s, 0);
+  E.addRush(s, 0, 300); assert.ok(Math.abs(E.totalIncome(s, 1000) / base - 2) < 1e-9);
+  for (let i = 0; i < 30; i++) E.addRush(s, 0, 300); assert.ok(s.rushUntil <= 3600 * 1000);
+  assert.equal(E.totalIncome(s, 3600 * 1000 + 1) , base, 'expire');
+});
+
+test('objectifs, missions, connexion quotidienne et succès', () => {
+  const s = newState(0); const day = new Date(2026, 5, 10, 12).getTime();
+  M.refreshDaily(s, day); assert.equal(s.daily.missions.length, 3);
+  assert.equal(M.refreshDaily(s, day + 3600e3), false, 'même jour : pas de nouveau tirage');
+  assert.equal(M.refreshDaily(s, day + 86400e3), true);
+  s.stats.taps = 5; assert.ok(M.goalReady(s)); const c = M.claimGoal(s, 0); assert.ok(c); assert.equal(s.goalIdx, 1); assert.ok(s.coins > 6);
+  const l = M.claimLogin(s, day); assert.ok(l); assert.equal(l.day, 1); assert.equal(M.claimLogin(s, day), null, 'une fois par jour');
+  const l2 = M.claimLogin(s, day + 86400e3); assert.equal(l2.day, 2);
+  const l3 = M.claimLogin(s, day + 5 * 86400e3); assert.equal(l3.day, 1, 'série brisée après une absence');
+  s.lifeEarned = 2e5; s.stats.served = 150; const got = M.checkAchievements(s); assert.ok(got.length >= 3);
+  assert.equal(M.checkAchievements(s).length, 0, 'pas de doublon');
+});
+
+test('migration de sauvegarde tolère les données manquantes ou corrompues', () => {
+  const s = migrate({ coins: 'x', products: { croissant: 4 }, stats: { taps: 9 } }, 5);
+  assert.equal(s.coins, 6); assert.equal(s.products.roll, 1); assert.equal(s.products.croissant, 4); assert.equal(s.stats.taps, 9); assert.ok(s.stats.served === 0);
+  assert.equal(migrate(null, 1).v, 1);
+});
+
+test('formatage des nombres', () => {
+  assert.equal(fmt(0), '0'); assert.equal(fmt(999), '999'); assert.equal(fmt(1234), '1.23K'); assert.equal(fmt(999999), '1.00M'); assert.equal(fmt(5e9), '5.00B');
+  assert.equal(fmt(Infinity), '∞'); assert.equal(fmtTime(3725), '1h 02m'); assert.equal(fmtTime(65), '1:05');
+});

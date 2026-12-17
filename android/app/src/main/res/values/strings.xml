@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Honeycrumb</string>
+    <string name="title_activity_main">Honeycrumb</string>
+    <string name="package_name">com.norbeo.honeycrumb</string>
+    <string name="custom_url_scheme">com.norbeo.honeycrumb</string>
+    <!-- ID d'application AdMob de TEST (Google). Remplacé en CI par le secret ADMOB_APP_ID pour la production. -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+</resources>
