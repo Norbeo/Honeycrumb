@@ -95,3 +95,19 @@ test('formatage des nombres', () => {
   assert.equal(fmt(0), '0'); assert.equal(fmt(999), '999'); assert.equal(fmt(1234), '1.23K'); assert.equal(fmt(999999), '1.00M'); assert.equal(fmt(5e9), '5.00B');
   assert.equal(fmt(Infinity), '∞'); assert.equal(fmtTime(3725), '1h 02m'); assert.equal(fmtTime(65), '1:05');
 });
+
+test('hors ligne : une absence non récupérée se cumule sans dépasser le plafond', () => {
+  const a = { seconds: 5000, gain: 5000, capped: false, cap: 7200 }; const b = { seconds: 5000, gain: 10000, capped: false, cap: 7200 };
+  const m = E.mergeOffline(a, b);
+  assert.equal(m.seconds, 7200); assert.equal(m.gain, 5000 + 4400); assert.equal(m.capped, true);
+  assert.equal(E.mergeOffline(null, b), b);
+});
+test('objectifs sans fin après la chaîne guidée', () => {
+  const s = newState(0); s.goalIdx = GOALS.length;
+  for (let i = 0; i < 12; i++) { const g = M.currentGoal(s); assert.ok(g && Number.isFinite(g.target) && g.target > 0); assert.equal(M.goalReady(s), false); s.goalIdx++; }
+});
+test('progression vers la prochaine étoile entre 0 et 1', () => {
+  const s = newState(0); assert.equal(E.starProgress(s), 0);
+  s.lifeEarned = CFG.starDivisor * 0.5; assert.equal(E.starProgress(s), 0.5);
+  s.lifeEarned = CFG.starDivisor * 1000; assert.ok(E.starProgress(s) < 0.01);
+});

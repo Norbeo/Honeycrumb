@@ -155,6 +155,28 @@ try {
   check('récupérer les gains hors ligne crédite des pièces', await G(page, (g) => window.__game.s.coins >= g, c1));
   await ctx.close();
 
+  // ---------- 10b. Gains hors ligne conservés si l'appli est fermée sans récupérer ----------
+  ({ ctx, page } = await newPage());
+  await ctx.addInitScript((r) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('honeycrumb.save.v1', r); sessionStorage.setItem('seeded', '1'); } }, raw);
+  await page.goto(BASE); await ready(page); await page.waitForSelector('[data-testid="offline-collect"]');
+  await page.reload(); await ready(page);
+  check('gains hors ligne conservés si on ferme sans récupérer', await page.waitForSelector('[data-testid="offline-collect"]', { timeout: 4000 }).then(() => true, () => false));
+  await page.click('[data-testid="offline-collect"]');
+  await page.waitForSelector('[data-testid="login-modal-claim"]', { timeout: 2000 }).then((b) => b.click(), () => {});
+  // Défilement commencé sur un bouton : aucun achat ; appui maintenu : achats en rafale.
+  await page.click('[data-testid="nav-menu"]'); await G(page, () => { window.__game.s.coins = 1e9; window.__game.s.settings.buy = 1; }); await page.waitForTimeout(400);
+  const roll = () => G(page, () => window.__game.s.products.roll); const r0 = await roll();
+  const btn = page.locator('[data-testid="buy-roll"]');
+  await btn.dispatchEvent('pointerdown'); await btn.dispatchEvent('pointercancel'); await page.waitForTimeout(500);
+  check('faire défiler depuis un bouton n\'achète rien', (await roll()) === r0);
+  const bb = await btn.boundingBox(); await page.mouse.move(bb.x + 20, bb.y + 20); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); const r1 = await roll(); await page.waitForTimeout(300);
+  check('maintenir le bouton achète en rafale puis s\'arrête', r1 - r0 >= 3 && (await roll()) === r1, `${r0} -> ${r1}`);
+  // Réinitialisation via la fenêtre du jeu
+  await page.click('[data-testid="settings"]'); await page.click('[data-testid="set-reset"]'); await page.click('[data-testid="reset-confirm"]');
+  await page.waitForTimeout(1200); await ready(page);
+  check('réinitialiser la partie après confirmation', (await roll()) === 1);
+  await ctx.close();
+
   // ---------- 11. Français ----------
   ({ ctx, page } = await newPage({ locale: 'fr-FR' }));
   await page.goto(BASE); await ready(page);

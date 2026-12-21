@@ -1,5 +1,5 @@
 // Objectifs guidés, missions quotidiennes, connexion quotidienne, succès.
-import { GOALS, DAILY_POOL, DAILY_REWARD, DAILY_ALL_HONEY, LOGIN_REWARDS, ACHIEVEMENTS, EQUIPMENT } from '../data/content.js';
+import { GOALS, DAILY_POOL, DAILY_REWARD, DAILY_ALL_HONEY, LOGIN_REWARDS, ACHIEVEMENTS, EQUIPMENT, endlessGoal } from '../data/content.js';
 import { totalIncome, addCoins, level, hasRoom, staffLevel, achCount } from './econ.js';
 import { STAFF } from '../data/content.js';
 
@@ -41,7 +41,7 @@ export function goalProgress(s, g) {
     default: return 0;
   }
 }
-export const currentGoal = (s) => GOALS[s.goalIdx] || null;
+export const currentGoal = (s) => GOALS[s.goalIdx] || endlessGoal(s.goalIdx - GOALS.length);
 export const goalReady = (s) => { const g = currentGoal(s); return !!g && goalProgress(s, g) >= g.target; };
 export function rewardText(s, r, now = 0) { return grantPreview(s, r, now); }
 export function grantPreview(s, r, now = 0) {

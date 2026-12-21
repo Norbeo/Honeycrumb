@@ -12,7 +12,7 @@ import { priceOf, iapAvailable } from '../services/iap.js';
 import { isNative } from '../services/platform.js';
 import { CONFIG } from '../services/config.js';
 import { showPrivacyOptions, consentInfo } from '../services/consent.js';
-import { setSoundEnabled, sfx } from '../audio.js';
+import { setSoundEnabled, setMusicEnabled, sfx } from '../audio.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const BUY_MODES = [1, 10, 100, 'max'];
@@ -51,7 +51,7 @@ export function createUI(game, scene) {
   }
   function toast(text) {
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = text; $('#toast-root').appendChild(el); setTimeout(() => el.remove(), 2500);
-    while ($('#toast-root').children.length > 3) $('#toast-root').firstChild.remove();
+    while ($('#toast-root').children.length > 2) $('#toast-root').firstChild.remove();
   }
   const rewardLine = (g) => [g.coins ? `${iconHTML('ui_coin', '🪙')} ${fmt(g.coins)}` : '', g.honey ? `${iconHTML('ui_honey', '🍯')} ${g.honey}` : ''].filter(Boolean).join('  ');
 
@@ -91,19 +91,19 @@ export function createUI(game, scene) {
     if (el.dataset.key !== key) {
       el.dataset.key = key;
       const rw = M.grantPreview(st, g.reward, game.now());
-      el.innerHTML = `<div class="goal-txt"><small>${t('goal.title')} ${st.goalIdx + 1}/${GOALS.length}</small>${goalText(g)}<div class="bar"><i></i></div></div><button class="btn honey ${ready ? 'pulse' : 'off'}" id="goal-claim" data-testid="goal-claim" ${ready ? '' : 'disabled'}>${ready ? t('goal.claim') : rewardLine({ coins: 0, honey: rw.honey }) || rewardLine(rw)}</button>`;
+      el.innerHTML = `<div class="goal-txt"><small>${st.goalIdx < GOALS.length ? `${t('goal.title')} ${st.goalIdx + 1}/${GOALS.length}` : t('goal.endless', { n: st.goalIdx + 1 })}</small>${goalText(g)}<div class="bar"><i></i></div></div><button class="btn honey ${ready ? 'pulse' : 'off'}" id="goal-claim" data-testid="goal-claim" ${ready ? '' : 'disabled'}>${ready ? t('goal.claim') : rewardLine({ coins: 0, honey: rw.honey }) || rewardLine(rw)}</button>`;
       $('#goal-claim').onclick = () => game.claimGoal();
     }
     $('#goal .bar i').style.width = `${Math.max(2, (prog / g.target) * 100)}%`;
     if (!ready) { const rw = M.grantPreview(st, g.reward, game.now()); $('#goal-claim').innerHTML = rewardLine(rw.honey ? { honey: rw.honey } : { coins: rw.coins }); }
   }
   function goalText(g) {
-    return t('goal.' + g.type, { n: fmt(g.target), product: g.product ? t('product.' + g.product) : '', room: g.room ? t('room.' + g.room) : '' });
+    return t(g.type === 'golden' && g.target > 1 ? 'goal.goldenN' : 'goal.' + g.type, { n: fmt(g.target), product: g.product ? t('product.' + g.product) : '', room: g.room ? t('room.' + g.room) : '' });
   }
 
   // =============== Salles ===============
   function buildRooms() {
-    $('#rooms').innerHTML = ROOMS.map((r) => `<button class="room-tab" data-room="${r.id}" data-testid="room-${r.id}"><span class="rt-ico">${iconHTML('room_' + r.id, r.emoji)}</span><span>${t('room.short.' + r.id)}</span><small class="rt-sub"></small></button>`).join('');
+    $('#rooms').innerHTML = ROOMS.map((r) => `<button class="room-tab" data-room="${r.id}" data-testid="room-${r.id}"><span class="rt-ico">${iconHTML('room_' + r.id, r.emoji)}</span><span>${t('room.short.' + r.id)}</span><small class="rt-sub"></small><i class="badge" hidden></i></button>`).join('');
     $('#rooms').onclick = (e) => {
       const b = e.target.closest('.room-tab'); if (!b) return; const id = b.dataset.room; const r = ROOM_BY_ID[id];
       if (E.hasRoom(s(), id)) return setRoom(id);
@@ -120,10 +120,11 @@ export function createUI(game, scene) {
       b.classList.toggle('locked', !open);
       const prevOpen = r.index === 0 || E.hasRoom(s(), ROOMS[r.index - 1].id);
       b.classList.toggle('can', !open && prevOpen && s().coins >= r.cost);
+      b.querySelector('.badge').hidden = !(open && ui.tab === 'upgrades' && E.upgradeAvailable(s(), id));
       b.querySelector('.rt-sub').textContent = open ? '' : `🔒 ${fmt(r.cost)}`;
     });
   }
-  function setRoom(id) { game.room = id; scene.roomTitle = t('room.' + id); scene.setRoom(id); ui.panel = null; renderPanel(); }
+  function setRoom(id) { game.room = id; scene.setRoom(id); ui.panel = null; renderPanel(); }
 
   // =============== Navigation ===============
   function buildNav() {
@@ -138,7 +139,7 @@ export function createUI(game, scene) {
       let badge = false;
       if (id === 'goals') badge = M.goalReady(st) || st.daily.missions.some((m) => M.missionReady(st, m)) || M.loginState(st, now).canClaim;
       if (id === 'reno') badge = E.starsOnReset(st) >= Math.max(3, Math.ceil(st.stars * 0.5));
-      if (id === 'upgrades') badge = false;
+      if (id === 'upgrades') badge = ROOMS.some((r) => E.upgradeAvailable(st, r.id));
       b.querySelector('.badge').hidden = !badge;
     });
   }
@@ -154,12 +155,16 @@ export function createUI(game, scene) {
 
   // --- Bouton avec répétition (maintenir pour acheter en rafale) ---
   function bindHold(btn, fn) {
-    let t1 = null, t2 = null;
+    let t1 = null, t2 = null, held = false;
     const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (btn.disabled) return; fn(); t1 = setTimeout(() => { t2 = setInterval(() => { if (!btn.disabled) fn(); }, 90); }, 420); });
+    const run = () => { if (fn()) pop(btn); };
+    // Achat au relâchement (clic) : faire défiler la liste en partant d'un bouton n'achète rien.
+    btn.addEventListener('pointerdown', () => { held = false; if (btn.disabled) return; stop(); t1 = setTimeout(() => { held = true; t2 = setInterval(() => { if (!btn.disabled) run(); }, 90); }, 380); });
+    btn.addEventListener('click', () => { stop(); if (held) { held = false; return; } run(); });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, stop));
-    btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   }
+  function pop(btn) { const p = btn.closest('.card')?.querySelector('.pic'); if (!p) return; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
 
   // --- Menu (recettes de la salle courante) ---
   function buildMenu(el) {
@@ -180,11 +185,11 @@ export function createUI(game, scene) {
           const per = p.income * E.milestoneMult(lv || 1) * E.roomMult(st, game.room) * E.globalMult(st, now);
           c.classList.toggle('locked', lv === 0);
           $('.lv', c).textContent = lv ? t('menu.level', { n: lv }) : '';
-          $('.sub', c).textContent = lv ? `${fmt(per * lv)}${t('hud.perSec')}  •  ${t('menu.each', { n: fmt(per) })}` : `${t('menu.new')} · ${t('menu.each', { n: fmt(per) })}`;
+          $('.sub', c).textContent = lv ? `${fmt(per * lv)}${t('hud.perSec')}${E.nextMilestone(lv) ? `  •  ${t('menu.nextShort', { n: E.nextMilestone(lv) })}` : ''}` : t('menu.each', { n: fmt(per) });
           const prevM = [...MILESTONES].reverse().find((m) => lv >= m) || 0; const nextM = E.nextMilestone(lv);
           $('.bar i', c).style.width = nextM ? `${Math.max(2, ((lv - prevM) / (nextM - prevM)) * 100)}%` : '100%';
           const b = $('.btn', c); b.disabled = !pv.ok; $('.bl', c).textContent = lv ? `+${fmt(pv.n)}` : t('menu.new'); $('.cost', c).innerHTML = `${iconHTML('ui_coin', '🪙')} ${fmt(pv.cost)}`;
-          if (nextM) $('.sub', c).title = t('menu.next', { n: nextM });
+          const g = M.currentGoal(st); b.classList.toggle('pulse', pv.ok && st.goalIdx < 4 && st.stars === 0 && g.type === 'level' && g.product === id && lv < g.target);
         });
       },
     };
@@ -196,7 +201,7 @@ export function createUI(game, scene) {
     const head = `<div class="seg"><button data-seg="equip" class="${seg === 'equip' ? 'cur' : ''}" data-testid="seg-equip">${t('tab.equip')}</button><button data-seg="team" class="${seg === 'team' ? 'cur' : ''}" data-testid="seg-team">${t('tab.team')}</button></div>`;
     let body = '';
     if (seg === 'equip') {
-      body = EQUIPMENT.filter((e) => e.room === game.room).map((e) => `<div class="card" data-id="${e.id}" data-testid="equip-${e.id}"><div class="pic">${iconHTML('equip_' + e.id.replace('.', '_'), ['🔥', '🪨', '✨', '💰'][e.n])}</div><div class="body"><div class="name">${t('equip.' + e.id)}</div><div class="sub">${t('equip.desc', { n: e.mult })}</div></div><button class="btn honey"><span class="bl"></span><small class="cost"></small></button></div>`).join('');
+      body = EQUIPMENT.filter((e) => e.room === game.room).map((e) => `<div class="card" data-id="${e.id}" data-testid="equip-${e.id}"><div class="pic">${iconHTML('equip_' + e.id.replace('.', '_'), e.emoji)}</div><div class="body"><div class="name">${t('equip.' + e.id)}</div><div class="sub">${t('equip.desc', { n: e.mult })}</div></div><button class="btn honey"><span class="bl"></span><small class="cost"></small></button></div>`).join('');
     } else {
       body = STAFF.filter((x) => x.room === game.room).map((x) => `<div class="card" data-id="${x.id}" data-testid="staff-${x.id}"><div class="pic">${iconHTML('staff_' + x.id, x.emoji)}</div><div class="body"><div class="name"><span>${t('staff.' + x.id)}</span><em>${t('role.' + x.id)}</em></div><div class="sub"></div><div class="bar"><i></i></div></div><button class="btn honey"><span class="bl"></span><small class="cost"></small></button></div>`).join('');
     }
@@ -276,6 +281,7 @@ export function createUI(game, scene) {
   function buildReno(el) {
     el.innerHTML = `<div class="card" style="display:block;text-align:center"><div class="stat-big">${iconHTML('ui_star', '⭐')} <span id="r-gain">0</span></div><div class="muted">${t('reno.gain')}</div>
       <div class="mult"><span>${t('reno.have')}</span><b id="r-have"></b></div><div class="mult"><span>${t('reno.bonus')}</span><b id="r-bonus"></b></div><div class="mult"><span>${t('reno.after')}</span><b id="r-after"></b></div>
+      <div class="muted" style="margin-top:8px">${t('reno.next')}</div><div class="bar"><i id="r-bar"></i></div>
       <p class="muted" id="r-hint"></p><button class="btn pink" style="width:100%" id="r-go" data-testid="reno-go">${t('reno.go')}</button></div>
       <p class="muted center">${t('reno.sub')}</p><p class="muted center">${t('reno.keeps')}</p>
       <div class="sec"><span>${t('her.title')}</span></div>` +
@@ -288,6 +294,7 @@ export function createUI(game, scene) {
     return {
       update() {
         const st = s(); const gain = E.starsOnReset(st);
+        $('#r-bar', el).style.width = `${Math.max(2, E.starProgress(st) * 100)}%`;
         $('#r-gain', el).textContent = fmt(gain); $('#r-have', el).textContent = fmt(st.stars);
         $('#r-bonus', el).textContent = `x${fmt(1 + CFG.starBonus * st.stars)}`; $('#r-after', el).textContent = `x${fmt(1 + CFG.starBonus * (st.stars + gain))}`;
         $('#r-go', el).disabled = gain < 1; $('#r-hint', el).textContent = gain < 1 ? t('reno.need') : '';
@@ -343,6 +350,7 @@ export function createUI(game, scene) {
     await modal({
       title: t('set.title'),
       html: `<div class="setrow"><span>${t('set.sound')}</span><button class="btn small" data-set="sound" data-testid="set-sound">${st.settings.sound ? t('set.on') : t('set.off')}</button></div>
+        <div class="setrow"><span>${t('set.music')}</span><button class="btn small" data-set="music" data-testid="set-music">${st.settings.music ? t('set.on') : t('set.off')}</button></div>
         <div class="setrow"><span>${t('set.haptics')}</span><button class="btn small" data-set="haptics">${st.settings.haptics ? t('set.on') : t('set.off')}</button></div>
         <div class="setrow"><span>${t('set.lang')}</span><button class="btn small" data-set="lang" data-testid="set-lang">${lang === 'auto' ? t('set.auto') : lang.toUpperCase()}</button></div>
         ${consentInfo().privacyOptionsRequired ? `<div class="setrow"><span>${t('set.privacy')}</span><button class="btn small" data-set="privacy">›</button></div>` : ''}
@@ -355,10 +363,15 @@ export function createUI(game, scene) {
   async function handleSettingClick(e) {
     const b = e.target.closest('[data-set]'); if (!b) return; const st = s(); const k = b.dataset.set;
     if (k === 'sound') { st.settings.sound = !st.settings.sound; setSoundEnabled(st.settings.sound); b.textContent = st.settings.sound ? t('set.on') : t('set.off'); }
+    else if (k === 'music') { st.settings.music = !st.settings.music; setMusicEnabled(st.settings.music); b.textContent = st.settings.music ? t('set.on') : t('set.off'); }
     else if (k === 'haptics') { st.settings.haptics = !st.settings.haptics; b.textContent = st.settings.haptics ? t('set.on') : t('set.off'); }
     else if (k === 'lang') { const order = ['auto', 'en', 'fr']; st.settings.lang = order[(order.indexOf(st.settings.lang) + 1) % 3]; setLang(st.settings.lang); game.save(); location.reload(); }
     else if (k === 'privacy') await showPrivacyOptions();
-    else if (k === 'reset') { if (confirm(t('set.resetConfirm'))) { await game.resetAll(); location.reload(); } }
+    else if (k === 'reset') { 
+      ui.currentModal?.close(null); // ferme les réglages avant la confirmation
+      const r = await modal({ title: t('set.reset'), html: `<p>${t('set.resetConfirm')}</p>`, actions: [{ label: t('common.cancel'), value: 'no' }, { label: t('set.reset'), cls: 'pink', value: 'ok', id: 'reset-confirm' }] });
+      if (r === 'ok') { await game.resetAll(); location.reload(); }
+    }
   }
   document.addEventListener('click', handleSettingClick);
 
@@ -395,7 +408,7 @@ export function createUI(game, scene) {
   // =============== Cycle de rafraîchissement ===============
   function updateAll(panelToo = true) { updateHud(); updateGoal(); updateRooms(); updateNav(); if (panelToo) updatePanel(); }
   function init() {
-    buildHud(); buildRooms(); buildNav(); scene.roomTitle = t('room.' + game.room); renderPanel(); updateAll();
+    buildHud(); buildRooms(); buildNav(); renderPanel(); updateAll();
   }
   function rebuild() { ui.panel = null; init(); }
 

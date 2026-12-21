@@ -21,6 +21,7 @@ export class Game {
     this.fresh = !parsed;
     M.trackDay(this.s, now); M.refreshDaily(this.s, now);
     const elapsed = (now - this.s.lastSeen) / 1000;
+    this.offline = this.s.offlinePending || null;
     if (!this.fresh) this.handleAway(elapsed);
     this.s.lastSeen = now;
     this.goldenTimer = 60 + Math.random() * 60;
@@ -31,13 +32,17 @@ export class Game {
     if (elapsed < 60) { E.tick(this.s, elapsed, this.now()); return; }
     if (elapsed > 400 * 86400 || elapsed < 0) return; // horloge incohérente
     const off = E.computeOffline(this.s, elapsed);
-    if (off.gain > 0) { this.offline = { ...off, elapsed }; this.emit('offline', this.offline); }
+    if (!(off.gain > 0)) return;
+    const pending = !!this.offline; // fenêtre déjà affichée : on cumule sans en ouvrir une seconde
+    this.offline = this.s.offlinePending = E.mergeOffline(this.offline, off);
+    if (!pending) this.emit('offline', this.offline);
+    this.save();
   }
   claimOffline(mult) {
     const o = this.offline; if (!o) return 0;
     const gain = o.gain * mult; E.addCoins(this.s, gain);
-    this.s.stats.served += 0.5 * o.seconds * 0.5 * (mult > 1 ? 1 : 1);
-    this.offline = null; this.emit('coins', { gain }); this.save();
+    this.s.stats.served += 0.25 * o.seconds;
+    this.offline = this.s.offlinePending = null; this.emit('coins', { gain }); this.save();
     return gain;
   }
   offlineAutoMult() { return this.s.vip ? 2 : 1; }

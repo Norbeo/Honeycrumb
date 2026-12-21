@@ -19,7 +19,8 @@ export function newState(now = Date.now()) {
     daily: { key: '', missions: [], allClaimed: false },
     login: { lastKey: '', streak: 0, claimedKey: '' },
     ach: {},
-    settings: { sound: true, haptics: true, lang: 'auto', buy: 1 },
+    offlinePending: null, // gains hors ligne pas encore récupérés (survit à la fermeture de l'appli)
+    settings: { sound: true, music: true, haptics: true, lang: 'auto', buy: 1 },
     grants: {}, // identifiants d'achats déjà crédités (anti double-crédit)
     lastSeen: now, created: now,
   };

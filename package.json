@@ -1,6 +1,6 @@
 {
   "name": "honeycrumb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Honeycrumb - cozy chibi idle bakery game (HTML5 Canvas + Vite + Capacitor)",
@@ -15,7 +15,7 @@
     "cap:sync": "npm run build && npx cap sync"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor-community/admob": "^9.1.2",
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",

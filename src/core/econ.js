@@ -144,6 +144,23 @@ export function unlockRoom(s, id) {
 // ---------- Rénovation (prestige) ----------
 // Étoiles totales possibles = f(gains cumulés de toute la partie) ; on touche la différence avec celles déjà possédées.
 export function starsPossible(s) { return Math.floor(Math.cbrt(s.lifeEarned / CFG.starDivisor)); }
+/** Avancement (0..1) vers la prochaine étoile. */
+export function starProgress(s) {
+  const n = Math.max(starsPossible(s), s.stars); const a = CFG.starDivisor * n ** 3; const b = CFG.starDivisor * (n + 1) ** 3;
+  return Math.max(0, Math.min(1, (s.lifeEarned - a) / (b - a)));
+}
+/** Une amélioration (équipement ou nouvelle embauche) est-elle abordable dans cette salle ? */
+export function upgradeAvailable(s, roomId) {
+  if (!hasRoom(s, roomId)) return false;
+  return EQUIPMENT.some((e) => e.room === roomId && !s.equip[e.id] && s.coins >= e.cost)
+    || STAFF.some((x) => x.room === roomId && !staffLevel(s, x.id) && s.coins >= x.baseCost);
+}
+/** Cumule deux absences sans dépasser le plafond (gains non récupérés + nouvelle absence). */
+export function mergeOffline(a, b) {
+  if (!a) return b;
+  const cap = Math.max(a.cap, b.cap); const room = Math.max(0, cap - a.seconds); const used = Math.min(room, b.seconds);
+  return { seconds: a.seconds + used, gain: a.gain + (b.seconds > 0 ? b.gain * (used / b.seconds) : 0), capped: a.capped || b.capped || used < b.seconds, cap };
+}
 export function starsOnReset(s) { return Math.max(0, starsPossible(s) - s.stars); }
 export function renovate(s) {
   const gain = starsOnReset(s);

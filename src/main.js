@@ -4,7 +4,7 @@ import { Scene } from './render/scene.js';
 import { createUI } from './ui/ui.js';
 import { loadAssets } from './render/assets.js';
 import { setLang, t } from './i18n/index.js';
-import { sfx, setSoundEnabled } from './audio.js';
+import { sfx, setSoundEnabled, setMusicEnabled, unlockAudio, pauseAudio } from './audio.js';
 import { fmt } from './core/format.js';
 import { isNative } from './services/platform.js';
 import { initConsent } from './services/consent.js';
@@ -19,7 +19,8 @@ async function boot() {
   await loadAssets();
   const game = new Game();
   await game.init();
-  setLang(game.s.settings.lang); setSoundEnabled(game.s.settings.sound);
+  setLang(game.s.settings.lang); setSoundEnabled(game.s.settings.sound); setMusicEnabled(game.s.settings.music);
+  window.addEventListener('pointerdown', unlockAudio); // le son ne démarre qu'après un premier geste (règle des navigateurs)
 
   const canvas = document.getElementById('scene');
   let ui;
@@ -40,7 +41,7 @@ async function boot() {
   game.on((type, d) => {
     switch (type) {
       case 'buy': sfx('buy'); buzz(); break;
-      case 'milestone': sfx('level'); scene.burst(); ui.toast(t('menu.level', { n: '×2' })); buzz(ImpactStyle.Medium); break;
+      case 'milestone': sfx('level'); scene.burst(); ui.toast(t('menu.milestone', { product: t('product.' + d.id) })); buzz(ImpactStyle.Medium); break;
       case 'deny': sfx('error'); break;
       case 'ach': sfx('reward'); ui.toast(t('ach.unlocked', { name: `${t('ach.' + d.group)} ${d.tier}` })); break;
       case 'reward': sfx('reward'); if (d.coins || d.honey) ui.toast(t('toast.reward', { text: [d.coins ? fmt(d.coins) + ' 🪙' : '', d.honey ? d.honey + ' 🍯' : ''].filter(Boolean).join(' ') })); break;
@@ -76,8 +77,9 @@ async function boot() {
   requestAnimationFrame(frame);
 
   // Arrière-plan / retour
-  const onHide = () => game.save();
+  const onHide = () => { game.save(); pauseAudio(true); };
   const onShow = () => {
+    pauseAudio(false);
     const elapsed = (game.now() - game.s.lastSeen) / 1000;
     game.handleAway(elapsed); game.s.lastSeen = game.now(); last = performance.now();
   };

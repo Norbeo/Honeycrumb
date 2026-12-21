@@ -1,10 +1,11 @@
 // Traductions EN / FR. Pour ajouter une langue : copier le bloc EN et traduire.
 const EN = {
+  'goal.goldenN': 'Serve {n} golden guests', 'goal.endless': 'Goal {n}', 'menu.nextShort': 'x2 at Lv {n}', 'menu.milestone': '{product}: income x2!', 'set.music': 'Music', 'reno.next': 'Next star', 
   'nav.menu': 'Menu', 'nav.upgrades': 'Upgrades', 'nav.goals': 'Goals', 'nav.reno': 'Renovate', 'nav.shop': 'Shop',
   'tab.equip': 'Equipment', 'tab.team': 'Team', 'tab.daily': 'Daily', 'tab.trophies': 'Trophies',
   'hud.perSec': '/s', 'hud.rush': 'Sugar Rush', 'hud.boost': 'Boost x2',
   'menu.income': 'Room income', 'menu.buy': 'Buy', 'menu.max': 'MAX', 'menu.level': 'Lv {n}', 'menu.next': 'Next x2 at Lv {n}', 'menu.maxed': 'All bonuses unlocked',
-  'menu.new': 'New recipe', 'menu.each': '{n}/s each level',
+  'menu.new': 'Unlock', 'menu.each': '{n}/s each level',
   'room.counter': 'Front Counter', 'room.tea': 'Tea Parlor', 'room.terrace': 'Garden Terrace', 'room.hall': 'Celebration Hall',
   'room.short.counter': 'Counter', 'room.short.tea': 'Tea', 'room.short.terrace': 'Terrace', 'room.short.hall': 'Hall',
   'room.unlock': 'Open', 'room.needPrev': 'Open the previous room first', 'room.needCoins': 'You need {n} coins', 'room.opened': '{name} is open!',
@@ -60,11 +61,12 @@ const EN = {
 };
 
 const FR = {
+  'goal.goldenN': 'Sers {n} clients dorés', 'goal.endless': 'Objectif {n}', 'menu.nextShort': 'x2 au niv {n}', 'menu.milestone': '{product} : revenus x2 !', 'set.music': 'Musique', 'reno.next': 'Prochaine étoile', 
   'nav.menu': 'Menu', 'nav.upgrades': 'Améliorations', 'nav.goals': 'Objectifs', 'nav.reno': 'Rénover', 'nav.shop': 'Boutique',
   'tab.equip': 'Équipement', 'tab.team': 'Équipe', 'tab.daily': 'Du jour', 'tab.trophies': 'Trophées',
   'hud.perSec': '/s', 'hud.rush': 'Coup de sucre', 'hud.boost': 'Boost x2',
   'menu.income': 'Revenus de la salle', 'menu.buy': 'Acheter', 'menu.max': 'MAX', 'menu.level': 'Niv {n}', 'menu.next': 'Prochain x2 au niv {n}', 'menu.maxed': 'Tous les bonus débloqués',
-  'menu.new': 'Nouvelle recette', 'menu.each': '{n}/s par niveau',
+  'menu.new': 'Débloquer', 'menu.each': '{n}/s par niveau',
   'room.counter': 'Comptoir', 'room.tea': 'Salon de thé', 'room.terrace': 'Terrasse jardin', 'room.hall': 'Salle des fêtes',
   'room.short.counter': 'Comptoir', 'room.short.tea': 'Salon', 'room.short.terrace': 'Terrasse', 'room.short.hall': 'Fêtes',
   'room.unlock': 'Ouvrir', 'room.needPrev': 'Ouvre d’abord la salle précédente', 'room.needCoins': 'Il te faut {n} pièces', 'room.opened': '{name} est ouvert !',

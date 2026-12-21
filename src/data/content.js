@@ -64,10 +64,11 @@ export const ROOMS = ROOM_DEFS.map((r, ri) => {
 // 4 équipements par salle (achat unique) : multiplicateur de revenus de la salle.
 const EQUIP_COST_K = [1e3, 3e4, 1e6, 3e7];
 const EQUIP_MULT = [2, 2, 3, 5];
+const EQUIP_EMOJI = [['🔥', '🍰', '✨', '💰'], ['🫖', '🧵', '☕', '🎹'], ['🌷', '⛱️', '🥞', '⛲'], ['💡', '🎭', '🎂', '👑']];
 export const EQUIPMENT = [];
 ROOMS.forEach((r) => {
   for (let n = 0; n < 4; n++) {
-    EQUIPMENT.push({ id: `${r.id}.${n}`, room: r.id, n, cost: r.refCost * EQUIP_COST_K[n], mult: EQUIP_MULT[n] });
+    EQUIPMENT.push({ id: `${r.id}.${n}`, room: r.id, n, cost: r.refCost * EQUIP_COST_K[n], mult: EQUIP_MULT[n], emoji: EQUIP_EMOJI[r.index][n] });
   }
 });
 
@@ -118,20 +119,31 @@ export const GOALS = [
   { id: 'g09', type: 'room', target: 2, reward: { honey: 10 } },
   { id: 'g10', type: 'golden', target: 1, reward: { honey: 3 } },
   { id: 'g11', type: 'served', target: 200, reward: { coinsSec: 300, min: 500 } },
-  { id: 'g12', type: 'level', product: 'cupcake', target: 25, reward: { honey: 4 } },
+  { id: 'g12', type: 'level', product: 'cupcake', target: 10, reward: { honey: 4 } },
   { id: 'g13', type: 'daily', target: 1, reward: { coinsSec: 300, min: 500 } },
-  { id: 'g14', type: 'equipAll', room: 'counter', target: 4, reward: { honey: 5 } },
-  { id: 'g15', type: 'life', target: 1e6, reward: { honey: 5 } },
-  { id: 'g16', type: 'room', target: 3, reward: { honey: 15 } },
-  { id: 'g17', type: 'staffLv', target: 15, reward: { coinsSec: 600, min: 1000 } },
-  { id: 'g18', type: 'life', target: 1e9, reward: { honey: 8 } },
-  { id: 'g19', type: 'stars', target: 1, reward: { honey: 20 } },
-  { id: 'g20', type: 'room', target: 4, reward: { honey: 20 } },
-  { id: 'g21', type: 'ach', target: 10, reward: { honey: 10 } },
-  { id: 'g22', type: 'stars', target: 25, reward: { honey: 25 } },
+  { id: 'g14', type: 'life', target: 1e7, reward: { honey: 5 } },
+  { id: 'g15', type: 'stars', target: 1, reward: { honey: 20 } },
+  { id: 'g16', type: 'staffLv', target: 15, reward: { coinsSec: 600, min: 1000 } },
+  { id: 'g17', type: 'room', target: 3, reward: { honey: 15 } },
+  { id: 'g18', type: 'equipAll', room: 'counter', target: 4, reward: { honey: 5 } },
+  { id: 'g19', type: 'ach', target: 20, reward: { honey: 10 } },
+  { id: 'g20', type: 'stars', target: 25, reward: { honey: 25 } },
+  { id: 'g21', type: 'room', target: 4, reward: { honey: 20 } },
+  { id: 'g22', type: 'stars', target: 100, reward: { honey: 25 } },
   { id: 'g23', type: 'life', target: 1e15, reward: { honey: 15 } },
-  { id: 'g24', type: 'stars', target: 100, reward: { honey: 40 } },
+  { id: 'g24', type: 'golden', target: 25, reward: { honey: 20 } },
 ];
+
+// Après la chaîne guidée : objectifs sans fin, de plus en plus longs (4 types en rotation).
+export function endlessGoal(i) {
+  const k = Math.floor(i / 4); const reward = { honey: 4 };
+  switch (i % 4) {
+    case 0: return { id: `e${i}`, type: 'served', target: 25000 * (k + 1) ** 2, reward };
+    case 1: return { id: `e${i}`, type: 'taps', target: 1500 * (k + 1) ** 1.5 - (1500 * (k + 1) ** 1.5) % 100, reward };
+    case 2: return { id: `e${i}`, type: 'stars', target: 250 * 4 ** k, reward };
+    default: return { id: `e${i}`, type: 'golden', target: 40 + 25 * k, reward };
+  }
+}
 
 // Missions quotidiennes : 3 tirées chaque jour. progress = stats[stat] - base du jour.
 export const DAILY_POOL = [
@@ -141,7 +153,6 @@ export const DAILY_POOL = [
   { id: 'd_golden', stat: 'goldenTaps', target: 2 },
   { id: 'd_staff', stat: 'staffUps', target: 3 },
   { id: 'd_earn', stat: 'earnedMin', target: 20 }, // 20 min de revenus gagnés
-  { id: 'd_ad', stat: 'adsWatched', target: 1 },
 ];
 export const DAILY_REWARD = { honey: 2, coinsSec: 150, min: 500 };
 export const DAILY_ALL_HONEY = 5;

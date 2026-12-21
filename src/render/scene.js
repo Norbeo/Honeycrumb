@@ -4,24 +4,15 @@ import { img } from './assets.js';
 import { ROOM_BY_ID, PRODUCT_BY_ID, STAFF } from '../data/content.js';
 import * as E from '../core/econ.js';
 import { fmt } from '../core/format.js';
+import { OUT, rr, ell } from './draw.js';
+import { drawEquip, drawCarpet, drawParasol } from './equip.js';
 
-const OUT = '#6b4226';
 const W = 360;
 const HAIRS = ['#6b4226', '#2f2a3a', '#d98a3d', '#f2c14e', '#c4527a', '#4d7fa8', '#8a5fb5', '#3f3f3f'];
 const SKINS = ['#ffe0c7', '#ffd2b0', '#f1bf98', '#d9a077', '#b97d55'];
 const OUTFITS = ['#f28b82', '#82b7f2', '#8fd19e', '#f7c873', '#c6a0f0', '#f4a6c8', '#7fd3d1', '#f0a36b'];
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-function rr(c, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
-}
-function ell(c, x, y, rx, ry, fill, stroke) {
-  c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  if (fill) { c.fillStyle = fill; c.fill(); }
-  if (stroke) { c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke(); }
-}
 
 /** Personnage chibi vectoriel. (x, y) = pieds. o = { hair, hairColor, skin, outfit, hat, apron, phase, bob, scale } */
 function chibi(c, x, y, o, t) {
@@ -87,13 +78,13 @@ export class Scene {
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     this.scale = w / W; this.H = h / this.scale; this.dpr = dpr; this.cssW = w; this.cssH = h;
     this.wallH = this.H * 0.58; this.walkY = this.wallH + (this.H - this.wallH) * 0.52;
-    this.queueX = [212, 190, 168, 146]; this.doorX = 16;
+    this.queueX = [196, 174, 152, 130]; this.doorX = 16;
     this.layoutSeats();
   }
   layoutSeats() {
     const n = ROOM_BY_ID[this.room].seats; const tables = n / 2; this.tables = [];
     const xs = tables === 2 ? [70, 110] : tables === 3 ? [48, 84, 120] : [38, 66, 94, 122];
-    for (let i = 0; i < tables; i++) this.tables.push({ x: xs[i], y: this.wallH + 8 + (i % 2) * (this.H - this.wallH - 26) * 0.85 });
+    for (let i = 0; i < tables; i++) this.tables.push({ x: xs[i], y: this.wallH + 8 + (i % 2) * (this.H - this.wallH - 26) * 0.6 });
     this.seats = this.tables.flatMap((tb) => [{ x: tb.x - 13, y: tb.y + 8, taken: false }, { x: tb.x + 13, y: tb.y + 8, taken: false }]);
   }
   setRoom(id) {
@@ -190,21 +181,30 @@ export class Scene {
     c.clearRect(0, 0, W, this.H);
     const bg = img(`room_bg_${this.room}`);
     if (bg) { const w = W, h = (bg.height / bg.width) * w; c.drawImage(bg, 0, this.H - h, w, h); } else this.drawRoom(c, th);
-    this.drawCounter(c, s, th);
-    // personnel
-    const bx = 286, by = this.wallH + 20;
+    drawEquip(c, s, this.room, 'wall', this.wallH, this.t);
+    if (s.equip['hall.3'] && this.room === 'hall') drawCarpet(c, this.walkY);
+    this.drawTables(c, s, th);
+    // personnel : derrière le comptoir, sauf le 3e employé qui sert en salle
+    const bx = 286, by = this.wallH + 4;
     drawSpriteOrChibi(c, 'baker', bx, by, { hair: 0, hairColor: '#8a5a3c', skin: SKINS[0], outfit: '#f6efe3', hat: true, apron: true, phase: 0, speed: 3, bob: 1.5, happy: true }, this.t, 48);
-    const staffPos = [[246, by], [326, by], [58, this.walkY - 12]];
-    STAFF.filter((st) => st.room === this.room && E.staffLevel(s, st.id) > 0).forEach((st) => {
+    const staffPos = [[246, by], [326, by], [215, this.wallH + 20]];
+    const staff = STAFF.filter((st) => st.room === this.room && E.staffLevel(s, st.id) > 0);
+    const drawStaff = (st) => {
       const [sx, sy] = staffPos[st.slot]; const idx = STAFF.indexOf(st);
       drawSpriteOrChibi(c, `staff_${st.id}`, sx, sy, { hair: (idx * 3) % 8, hairColor: HAIRS[(idx * 5) % 8], skin: SKINS[idx % 5], outfit: OUTFITS[(idx * 3) % 8], apron: st.slot !== 2, phase: idx, speed: 4, happy: true, scale: 0.92 }, this.t, 42);
-    });
+    };
+    staff.filter((st) => st.slot !== 2).forEach(drawStaff);
+    this.drawCounter(c, s, th);
+    drawEquip(c, s, this.room, 'top', this.wallH, this.t);
+    staff.filter((st) => st.slot === 2).forEach(drawStaff);
     // clients (triés par profondeur)
     const list = [...this.customers].sort((a, b) => a.y - b.y);
     for (const cu of list) {
       drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t);
       if (cu.state === 'order') this.drawBubble(c, cu);
     }
+    if (this.room === 'terrace' && s.equip['terrace.1'] && !img('equip_terrace_1')) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
+    this.drawHint(c, s, list);
     if (this.golden) { const g = this.golden; drawSpriteOrChibi(c, 'golden', g.x, g.y, g.look, this.t, 54); ell(c, g.x, g.y - 52, 4, 4, '#ffe27a', true); }
     this.drawParts(c);
   }
@@ -223,7 +223,7 @@ export class Scene {
     for (let i = 0; i < 12; i++) { const x = i * 32 + 8; c.beginPath(); c.moveTo(x, 4 + Math.sin(i) * 2); c.lineTo(x + 14, 4 + Math.sin(i) * 2); c.lineTo(x + 7, 18); c.closePath(); c.fillStyle = i % 2 ? th.accent : '#fff3e0'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1; c.stroke(); }
     // fenêtre + rayons
     this.drawWindow(c, 92, 30, 62, 52, th);
-    c.fillStyle = 'rgba(255,240,180,.16)'; c.beginPath(); c.moveTo(100, 82); c.lineTo(150, 82); c.lineTo(190, wh + 40); c.lineTo(120, wh + 40); c.closePath(); c.fill();
+    const h0 = new Date().getHours(); c.fillStyle = h0 >= 20 || h0 < 6 ? 'rgba(180,200,255,.07)' : 'rgba(255,240,180,.16)'; c.beginPath(); c.moveTo(100, 82); c.lineTo(150, 82); c.lineTo(190, wh + 40); c.lineTo(120, wh + 40); c.closePath(); c.fill();
     // porte
     c.fillStyle = '#a8703f'; rr(c, 2, wh - 52, 30, 64, 12); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
     ell(c, 24, wh - 18, 1.8, 1.8, '#ffd87a', true);
@@ -232,31 +232,41 @@ export class Scene {
       c.fillStyle = '#b27a4a'; rr(c, 172, 46, 44, 5, 2); c.fill(); c.stroke();
       for (let i = 0; i < 3; i++) { rr(c, 176 + i * 13, 30, 10, 16, 3); c.fillStyle = ['#ffd27a', '#f6a6b2', '#a9e0b4'][i]; c.fill(); c.stroke(); }
     }
-    if (th.id === 'tea') { ell(c, 200, 40, 11, 8, '#fff', true); rr(c, 208, 36, 9, 3, 1.5); c.fillStyle = '#fff'; c.fill(); ell(c, 200, 33, 4, 3, '#f6a6b2', true); }
-    if (th.id === 'terrace') { c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { rr(c, 6 + i * 14, wh - 34, 9, 34, 3); c.fill(); c.stroke(); } for (let i = 0; i < 5; i++) ell(c, 200 + i * 16, wh - 8, 6, 6, ['#f28b82', '#f7c873', '#c6a0f0', '#f4a6c8', '#fff'][i], true); }
-    if (th.id === 'hall') { c.strokeStyle = OUT; c.lineWidth = 1.3; c.beginPath(); c.moveTo(180, 0); c.lineTo(180, 22); c.stroke(); for (let i = -3; i <= 3; i++) { ell(c, 180 + i * 8, 32 - Math.abs(i) * 2, 3, 5, '#ffe9a6', true); } rr(c, 166, 24, 28, 4, 2); c.fillStyle = '#d9a441'; c.fill(); c.stroke(); }
-    // enseigne
-    c.fillStyle = '#fff6e6'; rr(c, 124, 6, 112, 18, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke();
-    c.fillStyle = OUT; c.font = '700 11px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(this.roomTitle || th.id, 180, 15.5);
-    // tables et chaises
+    if (th.id === 'terrace') { for (let i = 0; i < 14; i++) { rr(c, 34 + i * 14, wh - 30, 9, 30, 3); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); } }
+  }
+  /** Main animée au-dessus d'un client tant que le joueur n'a pas découvert les pourboires. */
+  drawHint(c, s, list) {
+    if (s.stats.taps >= 3 || s.goalIdx > 0) return;
+    const cu = list.find((x) => !x.tipped && x.state !== 'leave' && x.x > 40); if (!cu) return;
+    const y = cu.y + 12 + Math.abs(Math.sin(this.t * 4)) * 6;
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(cu.x, cu.y - 18, 20 + ((this.t * 14) % 10), 0, Math.PI * 2); c.stroke();
+    c.font = '20px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText('👆', cu.x + 2, y);
+  }
+  drawTables(c, s, th) {
+    const lace = this.room === 'tea' && s.equip['tea.1'] && !img('equip_tea_1');
     for (const tb of this.tables) {
-      ell(c, tb.x, tb.y + 8, 15, 8, 'rgba(60,30,10,.15)');
-      c.fillStyle = '#c28a55'; rr(c, tb.x - 2.5, tb.y + 2, 5, 12, 2); c.fill();
-      ell(c, tb.x, tb.y + 2, 14, 7, '#fff6e6', true);
+      ell(c, tb.x, tb.y + 13, 15, 5, 'rgba(60,30,10,.15)');
+      c.fillStyle = '#c28a55'; rr(c, tb.x - 2.5, tb.y + 2, 5, 12, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
+      if (lace) { for (let i = -3; i <= 3; i++) ell(c, tb.x + i * 4.4, tb.y + 7.5 - Math.abs(i) * 0.9, 2.8, 3.4, '#fff', true); }
+      ell(c, tb.x, tb.y + 2, 14, 7, lace ? '#fff' : '#fff6e6', true);
+      if (lace) { c.setLineDash([2, 2]); c.beginPath(); c.ellipse(tb.x, tb.y + 2, 10.5, 4.8, 0, 0, Math.PI * 2); c.strokeStyle = th.accent; c.lineWidth = 1; c.stroke(); c.setLineDash([]); }
       ell(c, tb.x, tb.y + 1, 4, 2.5, th.accent, true);
     }
   }
   drawWindow(c, x, y, w, h, th) {
-    c.fillStyle = th.id === 'terrace' ? '#b8e6ff' : '#cfeeff'; rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
+    const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8);
+    c.fillStyle = night ? '#3f4a7a' : dusk ? '#ffc9a3' : '#cfeeff'; rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
     c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + w / 2, y + 2); c.lineTo(x + w / 2, y + h - 2); c.moveTo(x + 2, y + h / 2); c.lineTo(x + w - 2, y + h / 2); c.stroke();
-    ell(c, x + 14, y + 14, 9, 6, 'rgba(255,255,255,.8)'); ell(c, x + w - 16, y + 24, 7, 4, 'rgba(255,255,255,.7)');
+    if (night) { ell(c, x + w - 14, y + 13, 5, 5, '#fff3b0'); for (const [a, b] of [[10, 12], [20, 34], [44, 38], [12, 42]]) ell(c, x + a, y + b, 1.1, 1.1, '#fff'); }
+    else { ell(c, x + 14, y + 14, 9, 6, 'rgba(255,255,255,.8)'); ell(c, x + w - 16, y + 34, 7, 4, 'rgba(255,255,255,.7)'); }
     c.fillStyle = th.accent; rr(c, x - 4, y - 5, w + 8, 8, 4); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke();
   }
   drawCounter(c, s, th) {
     const wh = this.wallH; const x = 224, y = wh - 2, w = 128, h = 40;
     c.fillStyle = '#e8b98a'; rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
-    c.fillStyle = th.accent; rr(c, x - 3, y - 4, w + 6, 10, 5); c.fill(); c.stroke();
+    const marble = this.room === 'counter' && s.equip['counter.1'];
+    c.fillStyle = marble ? '#f4f1ee' : th.accent; rr(c, x - 3, y - 4, w + 6, 10, 5); c.fill(); c.stroke();
+    if (marble) { c.strokeStyle = 'rgba(120,120,140,.45)'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x + 6 + i * 21, y - 2); c.lineTo(x + 13 + i * 21, y + 4); c.stroke(); } }
     // vitrine
     c.fillStyle = 'rgba(255,255,255,.55)'; rr(c, x + 8, y + 10, w - 16, 24, 6); c.fill(); c.lineWidth = 1.2; c.stroke();
     const ids = ROOM_BY_ID[this.room].products;
