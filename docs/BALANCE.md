@@ -1,3 +1,9 @@
+# Équilibrage : simulation de l'économie
+
+Généré par `npm run sim 30` (tests/sim.mjs). Un bot achète toujours l'amélioration au meilleur retour sur investissement, tape sur les clients, ramasse les clients dorés, regarde des pubs (à partir du jour 2) et rénove quand le gain d'étoiles est au moins égal à ce qu'il possède (min. 3). Les chiffres sont indicatifs : un humain jouera moins bien que le bot, donc plus lentement.
+
+Profils : **casual** 3 sessions de 5 min par jour ; **engaged** 6 x 8 min ; **hardcore** 12 x 10 min. Entre deux sessions, gains hors ligne à 50 %, plafond 2 h.
+
 ### casual (3 sessions x 5 min)
 Jalons : room2: J0.22 (5 min de jeu) | reno1: J1.23 (25 min de jeu) | room3: J3 (45 min de jeu) | reno2: J3 (50 min de jeu) | reno3: J4.45 (75 min de jeu) | reno4: J6.23 (100 min de jeu) | room4: J7.44 (115 min de jeu) | reno5: J8 (125 min de jeu) | reno6: J10 (155 min de jeu) | reno7: J12 (185 min de jeu) | reno8: J13.45 (210 min de jeu) | reno9: J16 (245 min de jeu) | reno10: J19.23 (295 min de jeu) | reno11: J22.23 (340 min de jeu) | reno12: J26.45 (405 min de jeu)
 | Jour | Jeu (min) | Revenus/s | Salles | Étoiles | Rénov. | Objectif | Succès | Miel |

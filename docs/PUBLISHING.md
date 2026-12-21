@@ -10,4 +10,4 @@
 6. **Fiche Play** : icône 512, bannière 1024×500, 2 à 8 captures, description sans promesse de gains, classification du contenu, déclaration des pubs et achats intégrés. Compte développeur : vérifier les exigences de test (tests fermés) applicables à ton type de compte.
 7. **Auto-entrepreneur (France)** : déclarer les revenus Google/AdMob/RevenueCat dans ton chiffre d'affaires ; vérifier TVA/seuils et fiscalité avec ton expert-comptable ou l'URSSAF.
 8. **iOS (ensuite)** : `npm i @capacitor/ios`, `npx cap add ios`, compte Apple Developer, ATT (NSUserTrackingUsageDescription), produits App Store Connect, clé RevenueCat iOS, IDs AdMob iOS.
-9. **À vérifier sur un vrai téléphone** : le build Gradle de l'APK n'a pas pu être exécuté dans cet environnement (pas de SDK Android) ; le workflow `android.yml` est la première vraie vérification.
+9. **À vérifier sur un vrai téléphone** : l'APK debug se compile (local et GitHub Actions), mais il n'a pas encore été lancé sur un appareil. Pubs, consentement et achats sont à tester là.
