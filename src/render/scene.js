@@ -126,7 +126,7 @@ export class Scene {
   spawn() {
     const look = { hair: Math.floor(rand(0, 8)), hairColor: pick(HAIRS), skin: pick(SKINS), outfit: pick(OUTFITS), phase: rand(0, 6), speed: rand(5, 8), happy: Math.random() < 0.6 };
     const have = CUST_IDS.filter((id) => img(id)); const recent = this.customers.map((x) => x.sprite); const fresh = have.filter((id) => !recent.includes(id));
-    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length ? pick(fresh.length ? fresh : have) : null, tipped: false, order: this.order++, prod: this.pickProduct() });
+    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length < 4 && Math.random() < 0.7 ? null : pick(fresh.length ? fresh : have) || null, tipped: false, order: this.order++, prod: this.pickProduct() });
   }
   pickProduct() { const ids = ROOM_BY_ID[this.room].products; return ids[Math.floor(Math.random() * ids.length)]; }
   freeSeat() { const f = this.seats.filter((s) => !s.taken); return f.length ? pick(f) : null; }
