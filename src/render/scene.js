@@ -211,7 +211,9 @@ export class Scene {
       drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t, CUST_H[cu.sprite]);
       if (cu.state === 'order') this.drawBubble(c, cu);
     }
-    if (this.room === 'terrace' && s.equip['terrace.1'] && !img('equip_terrace_1')) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
+    const para = this.room === 'terrace' && s.equip['terrace.1'] && img('equip_terrace_1');
+    if (para) for (const tb of this.tables) { const h = 72, w = (para.width / para.height) * h; c.drawImage(para, tb.x - w / 2, tb.y + 6 - h, w, h); }
+    if (this.room === 'terrace' && s.equip['terrace.1'] && !para) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
     this.drawHint(c, s, list);
     if (this.golden) { const g = this.golden; drawSpriteOrChibi(c, 'golden', g.x, g.y, g.look, this.t, 66); if (!img('golden')) ell(c, g.x, g.y - 52, 4, 4, '#ffe27a', true); }
     this.drawParts(c);

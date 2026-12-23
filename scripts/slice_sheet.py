@@ -48,6 +48,7 @@ if glass and green:  # démélange complet : le fond vu à travers le verre devi
     ga = np.clip(1 - np.clip(k / kb, 0, 1), 0, 1); gm = np.maximum(ga, 0.12)[..., None]
     gcol = np.clip((rgb - (1 - gm) * bg) / gm, 0, 255); lim = np.maximum(gcol[..., 0], gcol[..., 2]); gcol[..., 1] = np.minimum(gcol[..., 1], lim)
     ga = np.clip((ga - 0.1) / 0.9, 0, 1)
+    dark = rgb.max(2) < 105; ga = np.where(dark, 1, ga); gcol = np.where(dark[..., None], np.minimum(rgb, rgb[..., [0, 0, 0]] + 14), gcol)  # contours et objets sombres : opaques
 small = ndi.binary_dilation(solid[::4, ::4], iterations=max(1, a.merge // 4))
 lab, n = ndi.label(small); area = ndi.sum(solid[::4, ::4], lab, range(1, n + 1))
 keep = [i + 1 for i, s in enumerate(area) if s > 0.002 * H * W / 16]

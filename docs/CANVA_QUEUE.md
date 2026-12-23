@@ -14,7 +14,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P06 | 16:9 | 1 ; staff_pip,staff_maple,staff_tobi,staff_lila,staff_gus,staff_mina | P06_equipe_A.png | MAHelFoTPvE |
 | [x] | P07 | 16:9 | 1 ; staff_rosa,staff_theo,staff_juno,staff_auguste,staff_celeste,staff_bram | P07_equipe_B.png | MAHelf2FoJ4 |
 | [x] | P08 | 16:9 | 2 ; equip_counter_0,equip_counter_1,equip_counter_2,equip_counter_3,equip_tea_0,equip_tea_1,equip_tea_2,equip_tea_3 | P08_equipements_A.png | MAHelvrRMUE |
-| [ ] | P09 | 16:9 | 2 ; equip_terrace_0,equip_terrace_1,equip_terrace_2,equip_terrace_3,equip_hall_0,equip_hall_1,equip_hall_2,equip_hall_3 | P09_equipements_B.png | |
+| [x] | P09 | 16:9 | 2 ; equip_terrace_0,equip_terrace_1,equip_terrace_2,equip_terrace_3,equip_hall_0,equip_hall_1,equip_hall_2,equip_hall_3 | P09_equipements_B.png | MAHelymVbsM |
 | [ ] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | |
 | [ ] | P11 | 16:9 | 2 --square ; ui_coin,ui_honey,ui_star,nav_menu,nav_upgrades,nav_goals,nav_reno,nav_shop | P11_icones_A.png | |
 | [ ] | P12 | 4:3 | 3 --square ; ui_rush,ui_warp,ui_vip,ui_gift,ui_whisk,ui_crate,ui_trophy,ui_gear,room_counter,room_tea,room_terrace,room_hall | P12_icones_B.png | |

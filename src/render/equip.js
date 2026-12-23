@@ -8,10 +8,10 @@ const SPOT = {
   'counter.2': { layer: 'wall', x: 60, abs: 58, h: 42, repeat: 3, gap: 120 }, 'counter.3': { layer: 'top', x: 264, y: -3, h: 27 },
   'tea.0': { layer: 'wall', x: 288, abs: 76, h: 46 }, 'tea.1': { layer: 'wall', inScene: false },
   'tea.2': { layer: 'wall', x: 180, y: 10, h: 66 }, 'tea.3': { layer: 'wall', x: 66, y: 6, h: 54 },
-  'terrace.0': { layer: 'wall', x: 123, abs: 98, h: 28 }, 'terrace.1': { layer: 'wall', x: 62, y: 6, h: 70 },
-  'terrace.2': { layer: 'top', x: 266, y: -4, h: 22 }, 'terrace.3': { layer: 'wall', x: 184, y: 14, h: 56 },
-  'hall.0': { layer: 'wall', x: 196, abs: 58, h: 56 }, 'hall.1': { layer: 'wall', x: 60, y: 0, h: 80 },
-  'hall.2': { layer: 'wall', x: 184, y: 12, h: 58 }, 'hall.3': { layer: 'wall', x: 288, abs: 66, h: 40 },
+  'terrace.0': { layer: 'wall', x: 123, abs: 101, h: 38, also: [[288, 66]] }, 'terrace.1': { layer: 'wall', inScene: false },
+  'terrace.2': { layer: 'top', x: 266, y: -3, h: 26 }, 'terrace.3': { layer: 'wall', x: 180, y: 14, h: 66 },
+  'hall.0': { layer: 'wall', x: 206, abs: 84, h: 62 }, 'hall.1': { layer: 'wall', x: 123, abs: 112, h: 90 },
+  'hall.2': { layer: 'wall', x: 180, y: 12, h: 68 }, 'hall.3': { layer: 'wall', x: 288, abs: 88, h: 62 },
 };
 const box = (c, x, y, w, h, r, fill) => { rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke(); };
 const line = (c, pts, col = OUT, w = 1.4) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
@@ -45,6 +45,9 @@ const FX = {
   'counter.0': (c, p, y, w, t) => { steam(c, p.x, y - p.h - 2, t); c.globalAlpha = 0.18 + 0.1 * Math.sin(t * 7); ell(c, p.x, y - p.h * 0.32, 15, 12, '#ffb03c'); c.globalAlpha = 1; },
   'counter.2': (c, p, y, w, t) => { for (let r = 0; r < 3; r++) { c.globalAlpha = 0.14 + 0.1 * Math.sin(t * 2.4 + r * 2); ell(c, p.x + r * p.gap, y - p.h * 0.35, w * 0.42, p.h * 0.42, '#ffe27a'); } c.globalAlpha = 1; },
   'tea.2': (c, p, y, w, t) => steam(c, p.x, y - p.h - 2, t),
+  'terrace.2': (c, p, y, w, t) => steam(c, p.x, y - p.h - 1, t),
+  'terrace.3': (c, p, y, w, t) => { for (let i = 0; i < 12; i++) { const q = (t * 0.9 + i / 12) % 1; const d = i % 2 ? 1 : -1; c.globalAlpha = 0.9 * (1 - q * 0.6); ell(c, p.x + d * (2 + q * w * 0.3), y - p.h * 0.86 + q * q * p.h * 0.5 - Math.sin(q * 3.1) * 6, 1.3, 1.7, '#e6f8ff'); } c.globalAlpha = 1; },
+  'hall.0': (c, p, y, w, t) => { c.globalAlpha = 0.15 + 0.05 * Math.sin(t * 2.2); ell(c, p.x, y - p.h * 0.5, w * 0.75, p.h * 0.55, '#ffe27a'); c.globalAlpha = 1; },
   'tea.3': (c, p, y, w, t) => notes(c, p.x - 10, y - p.h - 3, t),
 };
 const inBand = (id, layer) => SPOT[id].layer === layer;
@@ -54,7 +57,8 @@ export function drawEquip(c, s, room, layer, wh, t) {
   for (let n = 0; n < 4; n++) {
     const id = `${room}.${n}`; if (!s.equip[id] || !inBand(id, layer)) continue;
     const im = img(`equip_${room}_${n}`);
-    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); FX[id]?.(c, p, y, w, t); } } else DRAW[id]?.(c, wh, t);
+    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); for (const [ax, ay] of p.also || []) c.drawImage(im, ax - w / 2, ay - p.h, w, p.h);
+      FX[id]?.(c, p, y, w, t); } } else DRAW[id]?.(c, wh, t);
   }
 }
 /** Tapis rouge de la scène royale (au sol, sous les personnages). */
