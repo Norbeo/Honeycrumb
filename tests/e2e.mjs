@@ -109,8 +109,10 @@ try {
   await page.click('[data-testid="shop-vip_weekly"]'); await page.waitForTimeout(200);
   check('abonnement VIP actif', await G(page, () => window.__game.s.vip));
   await G(page, () => { window.__game.s.honey = 100; });
-  await page.click('[data-testid="shop-warp"]'); await page.waitForTimeout(100);
-  check('Saut dans le temps dépense 40 miel', await G(page, () => window.__game.s.honey === 60));
+  await page.click('[data-testid="shop-warp"]');
+  await page.waitForFunction(() => window.__game.s.honey < 100, null, { timeout: 3000 }).catch(() => {});
+  const honeyW = await G(page, () => window.__game.s.honey);
+  check('Saut dans le temps dépense 40 miel', honeyW === 60, `100 -> ${honeyW}`);
   await shot(page, '10-shop-vip');
 
   // ---------- 8. Rénovation (prestige) ----------
