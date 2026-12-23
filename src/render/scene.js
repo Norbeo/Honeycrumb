@@ -199,7 +199,7 @@ export class Scene {
     const staff = STAFF.filter((st) => st.room === this.room && E.staffLevel(s, st.id) > 0);
     const drawStaff = (st) => {
       const [sx, sy] = staffPos[st.slot]; const idx = STAFF.indexOf(st);
-      drawSpriteOrChibi(c, `staff_${st.id}`, sx, sy, { hair: (idx * 3) % 8, hairColor: HAIRS[(idx * 5) % 8], skin: SKINS[idx % 5], outfit: OUTFITS[(idx * 3) % 8], apron: st.slot !== 2, phase: idx, speed: 4, happy: true, scale: 0.92 }, this.t, 56);
+      drawSpriteOrChibi(c, `staff_${st.id}`, sx, sy, { hair: (idx * 3) % 8, hairColor: HAIRS[(idx * 5) % 8], skin: SKINS[idx % 5], outfit: OUTFITS[(idx * 3) % 8], apron: st.slot !== 2, phase: idx, speed: 4, happy: true, scale: 0.92 }, this.t, st.id === 'auguste' ? 66 : st.id === 'gus' ? 62 : 56);
     };
     staff.filter((st) => st.slot !== 2).forEach(drawStaff);
     this.drawCounter(c, s, th);

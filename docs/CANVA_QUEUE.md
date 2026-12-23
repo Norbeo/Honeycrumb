@@ -12,7 +12,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P04 | 16:9 | 1 ; cust_03,cust_04,cust_05,cust_06,cust_07,cust_08,cust_02 | P04_clients_A.png | MAHekkkM3Zk |
 | [x] | P05 | 16:9 | 1 ; cust_10,cust_11,cust_12,cust_13,cust_14,cust_15,cust_09 | P05_clients_B.png | MAHeky8zyvs |
 | [x] | P06 | 16:9 | 1 ; staff_pip,staff_maple,staff_tobi,staff_lila,staff_gus,staff_mina | P06_equipe_A.png | MAHelFoTPvE |
-| [ ] | P07 | 16:9 | 1 ; staff_rosa,staff_theo,staff_juno,staff_auguste,staff_celeste,staff_bram | P07_equipe_B.png | |
+| [x] | P07 | 16:9 | 1 ; staff_rosa,staff_theo,staff_juno,staff_auguste,staff_celeste,staff_bram | P07_equipe_B.png | MAHelf2FoJ4 |
 | [ ] | P08 | 16:9 | 2 ; equip_counter_0,equip_counter_1,equip_counter_2,equip_counter_3,equip_tea_0,equip_tea_1,equip_tea_2,equip_tea_3 | P08_equipements_A.png | |
 | [ ] | P09 | 16:9 | 2 ; equip_terrace_0,equip_terrace_1,equip_terrace_2,equip_terrace_3,equip_hall_0,equip_hall_1,equip_hall_2,equip_hall_3 | P09_equipements_B.png | |
 | [ ] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | |
