@@ -2,12 +2,12 @@
 
 Essai autonome : OK (23 déc. 2026, 15 h 13).
 
-Échecs d'affilée (quota) : 3. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
+Échecs d'affilée (quota) : 0. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
 
 | | N° | Format | Découpe (--rows ; noms) | Fichier original | ID Canva |
 |---|---|---|---|---|---|
 | [x] | P01 | 16:9 | 1 ; baker,golden,cust_01,cust_02 | P01_personnages.png | MAHejuL8RgE |
-| [ ] | P02 | 3:2 | 2 ; product_roll,product_croissant,product_swirl,product_cupcake,product_macaron,product_scone | P02_produits_A.png | |
+| [x] | P02 | 3:2 | 2 ; product_roll,product_croissant,product_swirl,product_cupcake,product_macaron,product_scone | P02_produits_A.png | MAHej0MG-O8 |
 | [ ] | P03 | 3:2 | 2 ; product_tart,product_eclair,product_waffle,product_layer,product_wedding,product_dream | P03_produits_B.png | |
 | [ ] | P04 | 16:9 | 1 ; cust_03,cust_04,cust_05,cust_06,cust_07,cust_08,cust_02 | P04_clients_A.png | |
 | [ ] | P05 | 16:9 | 1 ; cust_10,cust_11,cust_12,cust_13,cust_14,cust_15,cust_09 | P05_clients_B.png | |
