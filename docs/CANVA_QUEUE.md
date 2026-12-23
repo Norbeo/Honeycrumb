@@ -8,7 +8,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 |---|---|---|---|---|---|
 | [x] | P01 | 16:9 | 1 ; baker,golden,cust_01,cust_02 | P01_personnages.png | MAHejuL8RgE |
 | [x] | P02 | 3:2 | 2 ; product_roll,product_croissant,product_swirl,product_cupcake,product_macaron,product_scone | P02_produits_A.png | MAHej0MG-O8 |
-| [ ] | P03 | 3:2 | 2 ; product_tart,product_eclair,product_waffle,product_layer,product_wedding,product_dream | P03_produits_B.png | |
+| [x] | P03 | 3:2 | 2 ; product_tart,product_eclair,product_waffle,product_layer,product_wedding,product_dream | P03_produits_B.png | MAHekAHquzM |
 | [ ] | P04 | 16:9 | 1 ; cust_03,cust_04,cust_05,cust_06,cust_07,cust_08,cust_02 | P04_clients_A.png | |
 | [ ] | P05 | 16:9 | 1 ; cust_10,cust_11,cust_12,cust_13,cust_14,cust_15,cust_09 | P05_clients_B.png | |
 | [ ] | P06 | 16:9 | 1 ; staff_pip,staff_maple,staff_tobi,staff_lila,staff_gus,staff_mina | P06_equipe_A.png | |

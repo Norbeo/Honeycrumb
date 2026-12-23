@@ -5,9 +5,15 @@
     "golden": "golden.png",
     "product_croissant": "product_croissant.png",
     "product_cupcake": "product_cupcake.png",
+    "product_dream": "product_dream.png",
+    "product_eclair": "product_eclair.png",
+    "product_layer": "product_layer.png",
     "product_macaron": "product_macaron.png",
     "product_roll": "product_roll.png",
     "product_scone": "product_scone.png",
-    "product_swirl": "product_swirl.png"
+    "product_swirl": "product_swirl.png",
+    "product_tart": "product_tart.png",
+    "product_waffle": "product_waffle.png",
+    "product_wedding": "product_wedding.png"
   }
 }

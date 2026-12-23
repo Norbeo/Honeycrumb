@@ -24,6 +24,12 @@ green = bg.argmax() == 1 and bg[1] - max(bg[0], bg[2]) > 40
 if green:  # fond vert : détourage par la teinte (retire aussi les ombres vertes au sol, garde le bleu et le blanc)
     k = (rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / np.maximum(rgb[..., 1], 1); kb = (bg[1] - max(bg[0], bg[2])) / bg[1]
     alpha = np.clip(1.15 - 1.45 * np.clip(k / kb, 0, 1), 0, 1); d = np.where(alpha <= 0.02, 0, 999)
+    # zones vertes enfermées dans un objet (feuilles) : gardées si leur couleur n'est pas celle du fond
+    zl, zn = ndi.label(alpha < 0.98); dist = np.sqrt(((rgb - bg) ** 2).sum(2))
+    border = set(np.unique(np.concatenate([zl[0], zl[-1], zl[:, 0], zl[:, -1]])))
+    med = ndi.median(dist, zl, range(1, zn + 1)); leaf = np.zeros(zn + 1, bool)
+    for i, v in enumerate(med, 1): leaf[i] = i not in border and v > 60
+    alpha[leaf[zl]] = 1; d[leaf[zl]] = 999; leafpx = ndi.binary_dilation(leaf[zl], iterations=2)
 else:
     d = np.sqrt(((rgb - bg) ** 2).sum(2)); alpha = np.clip((d - a.near) / (a.far - a.near), 0, 1)
 # l'intérieur d'un objet reste opaque : seule la frange proche du fond est translucide
@@ -36,7 +42,7 @@ al = np.maximum(alpha, 0.08)[..., None]
 col = np.where(alpha[..., None] < 1, np.clip((rgb - (1 - alpha[..., None]) * bg) / al, 0, 255), rgb)
 edge = ndi.distance_transform_edt(~hole) <= 5
 if green:  # efface le reflet vert sur le contour
-    g = np.minimum(col[..., 1], np.maximum(col[..., 0], col[..., 2])); col[..., 1] = np.where(edge, g, col[..., 1])
+    g = np.minimum(col[..., 1], np.maximum(col[..., 0], col[..., 2])); col[..., 1] = np.where(edge & ~leafpx, g, col[..., 1])
 small = ndi.binary_dilation(solid[::4, ::4], iterations=max(1, a.merge // 4))
 lab, n = ndi.label(small); area = ndi.sum(solid[::4, ::4], lab, range(1, n + 1))
 keep = [i + 1 for i, s in enumerate(area) if s > 0.002 * H * W / 16]
