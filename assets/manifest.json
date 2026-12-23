@@ -2,6 +2,13 @@
   "images": {
     "baker": "baker.png",
     "cust_01": "cust_01.png",
+    "cust_02": "cust_02.png",
+    "cust_03": "cust_03.png",
+    "cust_04": "cust_04.png",
+    "cust_05": "cust_05.png",
+    "cust_06": "cust_06.png",
+    "cust_07": "cust_07.png",
+    "cust_08": "cust_08.png",
     "golden": "golden.png",
     "product_croissant": "product_croissant.png",
     "product_cupcake": "product_cupcake.png",

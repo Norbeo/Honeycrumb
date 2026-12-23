@@ -24,11 +24,11 @@ green = bg.argmax() == 1 and bg[1] - max(bg[0], bg[2]) > 40
 if green:  # fond vert : détourage par la teinte (retire aussi les ombres vertes au sol, garde le bleu et le blanc)
     k = (rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / np.maximum(rgb[..., 1], 1); kb = (bg[1] - max(bg[0], bg[2])) / bg[1]
     alpha = np.clip(1.15 - 1.45 * np.clip(k / kb, 0, 1), 0, 1); d = np.where(alpha <= 0.02, 0, 999)
-    # zones vertes enfermées dans un objet (feuilles) : gardées si leur couleur n'est pas celle du fond
-    zl, zn = ndi.label(alpha < 0.98); dist = np.sqrt(((rgb - bg) ** 2).sum(2))
+    # zones vertes enfermées dans un objet (feuilles) : gardées si leur vert tire sur le jaune (le fond et ses ombres tirent sur le bleu)
+    zl, zn = ndi.label(alpha < 0.98); dist = bg[2] / bg[1] - rgb[..., 2] / np.maximum(rgb[..., 1], 1)
     border = set(np.unique(np.concatenate([zl[0], zl[-1], zl[:, 0], zl[:, -1]])))
     med = ndi.median(dist, zl, range(1, zn + 1)); leaf = np.zeros(zn + 1, bool)
-    for i, v in enumerate(med, 1): leaf[i] = i not in border and v > 60
+    for i, v in enumerate(med, 1): leaf[i] = i not in border and v > 0.15
     alpha[leaf[zl]] = 1; d[leaf[zl]] = 999; leafpx = ndi.binary_dilation(leaf[zl], iterations=2)
 else:
     d = np.sqrt(((rgb - bg) ** 2).sum(2)); alpha = np.clip((d - a.near) / (a.far - a.near), 0, 1)

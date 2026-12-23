@@ -57,6 +57,7 @@ function chibi(c, x, y, o, t) {
 
 // Part de la hauteur de l'illustration où le mur rencontre le sol (mesurée sur chaque image).
 const BG_FLOOR = {};
+const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
 const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
 
 function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
@@ -207,7 +208,7 @@ export class Scene {
     // clients (triés par profondeur)
     const list = [...this.customers].sort((a, b) => a.y - b.y);
     for (const cu of list) {
-      drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t);
+      drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t, CUST_H[cu.sprite]);
       if (cu.state === 'order') this.drawBubble(c, cu);
     }
     if (this.room === 'terrace' && s.equip['terrace.1'] && !img('equip_terrace_1')) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
