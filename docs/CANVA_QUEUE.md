@@ -1,6 +1,8 @@
 # File Canva (une génération à la fois)
 
-Échecs d'affilée (quota) : 0. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
+Essai autonome : OK (23 déc. 2026, 15 h 13).
+
+Échecs d'affilée (quota) : 1. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
 
 | | N° | Format | Découpe (--rows ; noms) | Fichier original | ID Canva |
 |---|---|---|---|---|---|
