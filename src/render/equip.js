@@ -4,10 +4,10 @@ import { OUT, rr, ell } from './draw.js';
 
 // Emplacement de l'illustration (x = centre, y = bas, h = hauteur). layer : wall (fond), top (sur le comptoir).
 const SPOT = {
-  'counter.0': { layer: 'wall', x: 176, y: 10, h: 54 }, 'counter.1': { layer: 'top', x: 306, y: -4, h: 24 },
-  'counter.2': { layer: 'wall', x: 288, abs: 60, h: 34 }, 'counter.3': { layer: 'top', x: 266, y: -4, h: 24 },
-  'tea.0': { layer: 'wall', x: 288, abs: 66, h: 40 }, 'tea.1': { layer: 'wall', x: 222, y: 2, h: 34 },
-  'tea.2': { layer: 'wall', x: 184, y: 8, h: 54 }, 'tea.3': { layer: 'wall', x: 62, y: 4, h: 50 },
+  'counter.0': { layer: 'wall', x: 170, y: 10, h: 62 }, 'counter.1': { layer: 'top', x: 308, y: -3, h: 30 },
+  'counter.2': { layer: 'wall', x: 60, abs: 58, h: 42, repeat: 3, gap: 120 }, 'counter.3': { layer: 'top', x: 264, y: -3, h: 27 },
+  'tea.0': { layer: 'wall', x: 288, abs: 76, h: 46 }, 'tea.1': { layer: 'wall', inScene: false },
+  'tea.2': { layer: 'wall', x: 180, y: 10, h: 66 }, 'tea.3': { layer: 'wall', x: 66, y: 6, h: 54 },
   'terrace.0': { layer: 'wall', x: 123, abs: 98, h: 28 }, 'terrace.1': { layer: 'wall', x: 62, y: 6, h: 70 },
   'terrace.2': { layer: 'top', x: 266, y: -4, h: 22 }, 'terrace.3': { layer: 'wall', x: 184, y: 14, h: 56 },
   'hall.0': { layer: 'wall', x: 196, abs: 58, h: 56 }, 'hall.1': { layer: 'wall', x: 60, y: 0, h: 80 },
@@ -39,6 +39,14 @@ const DRAW = {
   'hall.2': (c, wh) => { const x = 184, y = wh + 12; box(c, x - 3, y - 48, 6, 48, 2, '#d9a441'); ell(c, x, y, 12, 4, '#d9a441', true); [[0, 24, 3], [17, 18, 2], [33, 11, 1]].forEach(([dy, rx, n]) => { ell(c, x, y - 12 - dy, rx, 3.6, '#fffdf8', true); for (let i = 0; i < n; i++) { const px = x + (i - (n - 1) / 2) * 13; box(c, px - 4, y - 19 - dy, 8, 6, 2, '#b27a4a'); ell(c, px, y - 20 - dy, 5, 3.4, ['#ff9eb5', '#ffe08a', '#a8e6cf'][(i + n) % 3], true); } }); },
   'hall.3': (c, wh, t) => { const x = 288, y = 36; poly(c, [[x - 26, y - 6], [x + 26, y - 6], [x + 26, y + 26], [x, y + 36], [x - 26, y + 26]], '#8a5fb5'); poly(c, [[x - 13, y + 17], [x - 15, y + 3], [x - 7, y + 9], [x, y], [x + 7, y + 9], [x + 15, y + 3], [x + 13, y + 17]], '#ffd35a'); ell(c, x, y - 1 + Math.sin(t * 3) * 0.4, 2, 2, '#ff6f91', true); },
 };
+// Petits effets animés par-dessus les illustrations.
+const notes = (c, x, y, t) => { for (let i = 0; i < 2; i++) { const p = (t * 0.35 + i * 0.5) % 1; c.globalAlpha = 1 - p; c.fillStyle = OUT; c.font = '700 13px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(i ? '♪' : '♫', x + i * 20 + Math.sin(t * 2 + i) * 3, y - p * 22); } c.globalAlpha = 1; };
+const FX = {
+  'counter.0': (c, p, y, w, t) => { steam(c, p.x, y - p.h - 2, t); c.globalAlpha = 0.18 + 0.1 * Math.sin(t * 7); ell(c, p.x, y - p.h * 0.32, 15, 12, '#ffb03c'); c.globalAlpha = 1; },
+  'counter.2': (c, p, y, w, t) => { for (let r = 0; r < 3; r++) { c.globalAlpha = 0.14 + 0.1 * Math.sin(t * 2.4 + r * 2); ell(c, p.x + r * p.gap, y - p.h * 0.35, w * 0.42, p.h * 0.42, '#ffe27a'); } c.globalAlpha = 1; },
+  'tea.2': (c, p, y, w, t) => steam(c, p.x, y - p.h - 2, t),
+  'tea.3': (c, p, y, w, t) => notes(c, p.x - 10, y - p.h - 3, t),
+};
 const inBand = (id, layer) => SPOT[id].layer === layer;
 
 /** Dessine les équipements possédés de la salle pour une couche donnée. */
@@ -46,7 +54,7 @@ export function drawEquip(c, s, room, layer, wh, t) {
   for (let n = 0; n < 4; n++) {
     const id = `${room}.${n}`; if (!s.equip[id] || !inBand(id, layer)) continue;
     const im = img(`equip_${room}_${n}`);
-    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.abs ?? wh + p.y; c.drawImage(im, p.x - w / 2, y - p.h, w, p.h); } else DRAW[id]?.(c, wh, t);
+    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); FX[id]?.(c, p, y, w, t); } } else DRAW[id]?.(c, wh, t);
   }
 }
 /** Tapis rouge de la scène royale (au sol, sous les personnages). */

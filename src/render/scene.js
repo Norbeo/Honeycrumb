@@ -252,7 +252,9 @@ export class Scene {
   }
   drawTables(c, s, th) {
     const lace = this.room === 'tea' && s.equip['tea.1'] && !img('equip_tea_1');
+    const cloth = this.room === 'tea' && s.equip['tea.1'] && img('equip_tea_1');
     for (const tb of this.tables) {
+      if (cloth) { const h = 30, w = (cloth.width / cloth.height) * h; ell(c, tb.x, tb.y + 14, 14, 4, 'rgba(60,30,10,.15)'); c.drawImage(cloth, tb.x - w / 2, tb.y + 15 - h, w, h); continue; }
       ell(c, tb.x, tb.y + 13, 15, 5, 'rgba(60,30,10,.15)');
       c.fillStyle = '#c28a55'; rr(c, tb.x - 2.5, tb.y + 2, 5, 12, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
       if (lace) { for (let i = -3; i <= 3; i++) ell(c, tb.x + i * 4.4, tb.y + 7.5 - Math.abs(i) * 0.9, 2.8, 3.4, '#fff', true); }
