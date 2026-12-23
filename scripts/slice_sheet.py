@@ -1,69 +1,58 @@
 #!/usr/bin/env python3
-"""Découpe une planche d'illustrations (fond uni, objets séparés) en PNG transparents nommés.
+"""Découpe une planche à fond uni en PNG transparents nommés, rangée par rangée (haut->bas, gauche->droite).
 
-Usage :
-  python3 scripts/slice_sheet.py art-src/products.png --names product_roll,product_croissant,... --rows 3 --height 256
-Les objets sont triés ligne par ligne (haut -> bas), puis gauche -> droite, et reçoivent les noms dans l'ordre.
+  python3 scripts/slice_sheet.py art-src/P01.png --names baker,golden,cust_01,cust_02 --rows 1 --height 360
+Fond détecté sur les bords, retiré partout (même entre un bras et le corps), avec bord adouci et teinte du fond effacée.
+Options : --near / --far (seuils), --merge (rapproche les morceaux d'un même objet), --square (cadre carré, pour les icônes).
 Dépendances : pillow, numpy, scipy.
 """
-import argparse, sys, os
+import argparse, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('sheet'); ap.add_argument('--names', required=True, help='noms de fichier sans extension, séparés par des virgules')
-    ap.add_argument('--rows', type=int, default=1); ap.add_argument('--height', type=int, default=256, help='hauteur finale en px')
-    ap.add_argument('--out', default='public/assets'); ap.add_argument('--tol', type=float, default=34, help='tolérance de couleur du fond')
-    ap.add_argument('--merge', type=float, default=0.012, help='fusion des morceaux proches (fraction de la largeur)')
-    ap.add_argument('--pad', type=int, default=4)
-    a = ap.parse_args()
-    names = [n.strip() for n in a.names.split(',') if n.strip()]
-
-    im = Image.open(a.sheet).convert('RGBA'); arr = np.array(im); rgb = arr[..., :3].astype(np.int32); h, w = rgb.shape[:2]
-    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
-    bg = np.median(border, axis=0)
-    near = np.abs(rgb - bg).sum(axis=2) <= a.tol * 1.7           # proche de la couleur du fond
-    lab, n = ndi.label(near)
-    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    background = np.isin(lab, list(edge))                          # fond = zones proches du fond reliées au bord
-    fg = ~background
-    fg = ndi.binary_opening(fg, iterations=1)
-    # fusion des morceaux d'un même objet (accessoires, bulles) avant comptage
-    r = max(1, int(w * a.merge))
-    merged = ndi.binary_dilation(fg, structure=np.ones((3, 3)), iterations=r)
-    lab2, n2 = ndi.label(merged)
-    sizes = ndi.sum(fg, lab2, index=range(1, n2 + 1))
-    keep = [i + 1 for i, s in enumerate(sizes) if s > 0.0008 * w * h]
-    boxes = []
-    for k in keep:
-        ys, xs = np.where((lab2 == k) & fg)
-        boxes.append((xs.min(), ys.min(), xs.max(), ys.max(), k))
-    if len(boxes) != len(names):
-        print(f'ERREUR : {len(boxes)} objets détectés, {len(names)} attendus. Ajuste --tol / --merge ou recadre la planche.', file=sys.stderr)
-        for b in boxes: print('  objet', b[:4], file=sys.stderr)
-        sys.exit(2)
-    # tri : lignes (regroupement par centre vertical), puis x
-    boxes.sort(key=lambda b: (b[1] + b[3]) / 2)
-    per = [len(names) // a.rows + (1 if i < len(names) % a.rows else 0) for i in range(a.rows)]
-    ordered, i = [], 0
-    for c in per:
-        row = sorted(boxes[i:i + c], key=lambda b: b[0]); ordered += row; i += c
-    os.makedirs(a.out, exist_ok=True)
-    alpha_full = (fg * 255).astype(np.uint8)
-    for name, (x0, y0, x1, y1, k) in zip(names, ordered):
-        m = (lab2 == k) & fg
-        m = ndi.binary_fill_holes(m)                                # garde les blancs internes (tablier, yeux)
-        al = Image.fromarray((m * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(0.8))
-        out = im.copy(); out.putalpha(al)
-        box = (max(0, x0 - a.pad), max(0, y0 - a.pad), min(w, x1 + a.pad + 1), min(h, y1 + a.pad + 1))
-        crop = out.crop(box)
-        scale = a.height / crop.height
-        crop = crop.resize((max(1, round(crop.width * scale)), a.height), Image.LANCZOS)
-        path = os.path.join(a.out, f'{name}.png'); crop.save(path)
-        print('écrit', path, crop.size)
-
-if __name__ == '__main__':
-    main()
+ap = argparse.ArgumentParser()
+ap.add_argument('sheet'); ap.add_argument('--names', required=True); ap.add_argument('--rows', type=int, default=1)
+ap.add_argument('--height', type=int, default=256); ap.add_argument('--out', default='public/assets')
+ap.add_argument('--near', type=float, default=60); ap.add_argument('--far', type=float, default=150)
+ap.add_argument('--merge', type=int, default=44); ap.add_argument('--square', action='store_true')
+a = ap.parse_args()
+names = [n.strip() for n in a.names.split(',') if n.strip()]
+rgb = np.array(Image.open(a.sheet).convert('RGB')).astype(np.float32); H, W = rgb.shape[:2]
+bg = np.median(np.concatenate([rgb[:4].reshape(-1, 3), rgb[-4:].reshape(-1, 3), rgb[:, :4].reshape(-1, 3), rgb[:, -4:].reshape(-1, 3)]), axis=0)
+green = bg.argmax() == 1 and bg[1] - max(bg[0], bg[2]) > 40
+if green:  # fond vert : détourage par la teinte (retire aussi les ombres vertes au sol, garde le bleu et le blanc)
+    k = (rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / np.maximum(rgb[..., 1], 1); kb = (bg[1] - max(bg[0], bg[2])) / bg[1]
+    alpha = np.clip(1.15 - 1.45 * np.clip(k / kb, 0, 1), 0, 1); d = np.where(alpha <= 0.02, 0, 999)
+else:
+    d = np.sqrt(((rgb - bg) ** 2).sum(2)); alpha = np.clip((d - a.near) / (a.far - a.near), 0, 1)
+# l'intérieur d'un objet reste opaque : seule la frange proche du fond est translucide
+solid = alpha >= 1; hole = d < a.near
+hole = ndi.binary_opening(hole, iterations=2)
+inner = ndi.distance_transform_edt(~hole) > 5
+alpha[inner] = 1
+# retire la teinte du fond dans la frange : C = (observé - (1-a)*fond) / a
+al = np.maximum(alpha, 0.08)[..., None]
+col = np.where(alpha[..., None] < 1, np.clip((rgb - (1 - alpha[..., None]) * bg) / al, 0, 255), rgb)
+edge = ndi.distance_transform_edt(~hole) <= 5
+if green:  # efface le reflet vert sur le contour
+    g = np.minimum(col[..., 1], np.maximum(col[..., 0], col[..., 2])); col[..., 1] = np.where(edge, g, col[..., 1])
+small = ndi.binary_dilation(solid[::4, ::4], iterations=max(1, a.merge // 4))
+lab, n = ndi.label(small); area = ndi.sum(solid[::4, ::4], lab, range(1, n + 1))
+keep = [i + 1 for i, s in enumerate(area) if s > 0.002 * H * W / 16]
+if len(keep) != len(names):
+    print(f'ERREUR : {len(keep)} objets trouvés, {len(names)} attendus', file=sys.stderr)
+    for i in keep: s = ndi.find_objects(lab)[i - 1]; print('  x', s[1].start * 4, s[1].stop * 4, 'y', s[0].start * 4, s[0].stop * 4, file=sys.stderr)
+    sys.exit(2)
+objs = ndi.find_objects(lab); bx = sorted([(objs[k - 1], k) for k in keep], key=lambda o: o[0][0].start + o[0][0].stop)
+per = len(names) // a.rows; order = []
+for r in range(a.rows): order += sorted(bx[r * per:(r + 1) * per if r < a.rows - 1 else None], key=lambda o: o[0][1].start)
+big = np.repeat(np.repeat(lab, 4, 0), 4, 1)[:H, :W]
+os.makedirs(a.out, exist_ok=True)
+for name, (_, k) in zip(names, order):
+    m = alpha * (big == k); ys, xs = np.where(m > 0.05); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    im = np.dstack([col, m * 255])[y0:y1, x0:x1]
+    im = Image.fromarray(np.round(im).astype(np.uint8), 'RGBA')
+    if a.square: s = max(im.size); q = Image.new('RGBA', (s, s)); q.paste(im, ((s - im.width) // 2, (s - im.height) // 2)); im = q
+    im = im.resize((max(1, round(im.width * a.height / im.height)), a.height), Image.LANCZOS)
+    im.save(f'{a.out}/{name}.png'); print(name, im.size, 'coupé !' if min(x0, y0) < 3 or x1 > W - 3 or y1 > H - 3 else '')

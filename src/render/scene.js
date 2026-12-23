@@ -55,12 +55,19 @@ function chibi(c, x, y, o, t) {
   c.restore();
 }
 
-function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 46) {
+// Part de la hauteur de l'illustration où le mur rencontre le sol (mesurée sur chaque image).
+const BG_FLOOR = {};
+const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
+
+function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
   const im = spriteId && img(spriteId);
   if (im) {
     const bob = Math.sin(t * (look.speed || 6) + (look.phase || 0)) * 1.2;
-    const w = (im.width / im.height) * h;
-    c.save(); c.translate(x, y); ell(c, 0, 1, 10, 3, 'rgba(60,30,10,.18)'); c.drawImage(im, -w / 2, -h + bob, w, h); c.restore();
+    const w = (im.width / im.height) * h; const walk = (look.speed || 6) > 8;
+    const sq = 1 + Math.sin(t * (look.speed || 6) + (look.phase || 0)) * (walk ? 0.03 : 0.018);
+    c.save(); c.translate(x, y); ell(c, 0, 1, 11, 3.2, 'rgba(60,30,10,.2)');
+    if (walk) c.rotate(Math.sin(t * (look.speed || 6) * 0.5 + (look.phase || 0)) * 0.07);
+    c.scale(2 - sq, sq); c.drawImage(im, -w / 2, -h + (walk ? -Math.abs(bob) : 0), w, h); c.restore();
   } else chibi(c, x, y, look, t);
 }
 
@@ -78,7 +85,7 @@ export class Scene {
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
     this.scale = w / W; this.H = h / this.scale; this.dpr = dpr; this.cssW = w; this.cssH = h;
     this.wallH = this.H * 0.58; this.walkY = this.wallH + (this.H - this.wallH) * 0.52;
-    this.queueX = [196, 174, 152, 130]; this.doorX = 16;
+    this.queueX = [194, 168, 142, 116]; this.doorX = 16;
     this.layoutSeats();
   }
   layoutSeats() {
@@ -118,8 +125,8 @@ export class Scene {
   }
   spawn() {
     const look = { hair: Math.floor(rand(0, 8)), hairColor: pick(HAIRS), skin: pick(SKINS), outfit: pick(OUTFITS), phase: rand(0, 6), speed: rand(5, 8), happy: Math.random() < 0.6 };
-    const n = 1 + Math.floor(Math.random() * 8);
-    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: `cust_0${n}`, tipped: false, order: this.order++, prod: this.pickProduct() });
+    const have = CUST_IDS.filter((id) => img(id)); const recent = this.customers.map((x) => x.sprite); const fresh = have.filter((id) => !recent.includes(id));
+    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length ? pick(fresh.length ? fresh : have) : null, tipped: false, order: this.order++, prod: this.pickProduct() });
   }
   pickProduct() { const ids = ROOM_BY_ID[this.room].products; return ids[Math.floor(Math.random() * ids.length)]; }
   freeSeat() { const f = this.seats.filter((s) => !s.taken); return f.length ? pick(f) : null; }
@@ -180,18 +187,18 @@ export class Scene {
     c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
     c.clearRect(0, 0, W, this.H);
     const bg = img(`room_bg_${this.room}`);
-    if (bg) { const w = W, h = (bg.height / bg.width) * w; c.drawImage(bg, 0, this.H - h, w, h); } else this.drawRoom(c, th);
+    if (bg) { const f = bg.height * (BG_FLOOR[this.room] ?? 0.58); c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); } else this.drawRoom(c, th);
     drawEquip(c, s, this.room, 'wall', this.wallH, this.t);
     if (s.equip['hall.3'] && this.room === 'hall') drawCarpet(c, this.walkY);
     this.drawTables(c, s, th);
     // personnel : derrière le comptoir, sauf le 3e employé qui sert en salle
     const bx = 286, by = this.wallH + 4;
-    drawSpriteOrChibi(c, 'baker', bx, by, { hair: 0, hairColor: '#8a5a3c', skin: SKINS[0], outfit: '#f6efe3', hat: true, apron: true, phase: 0, speed: 3, bob: 1.5, happy: true }, this.t, 48);
+    drawSpriteOrChibi(c, 'baker', bx, by, { hair: 0, hairColor: '#8a5a3c', skin: SKINS[0], outfit: '#f6efe3', hat: true, apron: true, phase: 0, speed: 3, bob: 1.5, happy: true }, this.t, 62);
     const staffPos = [[246, by], [326, by], [215, this.wallH + 20]];
     const staff = STAFF.filter((st) => st.room === this.room && E.staffLevel(s, st.id) > 0);
     const drawStaff = (st) => {
       const [sx, sy] = staffPos[st.slot]; const idx = STAFF.indexOf(st);
-      drawSpriteOrChibi(c, `staff_${st.id}`, sx, sy, { hair: (idx * 3) % 8, hairColor: HAIRS[(idx * 5) % 8], skin: SKINS[idx % 5], outfit: OUTFITS[(idx * 3) % 8], apron: st.slot !== 2, phase: idx, speed: 4, happy: true, scale: 0.92 }, this.t, 42);
+      drawSpriteOrChibi(c, `staff_${st.id}`, sx, sy, { hair: (idx * 3) % 8, hairColor: HAIRS[(idx * 5) % 8], skin: SKINS[idx % 5], outfit: OUTFITS[(idx * 3) % 8], apron: st.slot !== 2, phase: idx, speed: 4, happy: true, scale: 0.92 }, this.t, 56);
     };
     staff.filter((st) => st.slot !== 2).forEach(drawStaff);
     this.drawCounter(c, s, th);
@@ -205,7 +212,7 @@ export class Scene {
     }
     if (this.room === 'terrace' && s.equip['terrace.1'] && !img('equip_terrace_1')) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
     this.drawHint(c, s, list);
-    if (this.golden) { const g = this.golden; drawSpriteOrChibi(c, 'golden', g.x, g.y, g.look, this.t, 54); ell(c, g.x, g.y - 52, 4, 4, '#ffe27a', true); }
+    if (this.golden) { const g = this.golden; drawSpriteOrChibi(c, 'golden', g.x, g.y, g.look, this.t, 66); if (!img('golden')) ell(c, g.x, g.y - 52, 4, 4, '#ffe27a', true); }
     this.drawParts(c);
   }
   drawRoom(c, th) {
@@ -280,7 +287,7 @@ export class Scene {
     });
   }
   drawBubble(c, cu) {
-    const x = cu.x, y = cu.y - 54;
+    const x = cu.x, y = cu.y - (img(cu.sprite) ? 70 : 54);
     c.fillStyle = '#fff'; rr(c, x - 12, y - 11, 24, 21, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke();
     c.beginPath(); c.moveTo(x - 3, y + 10); c.lineTo(x, y + 15); c.lineTo(x + 3, y + 10); c.closePath(); c.fillStyle = '#fff'; c.fill();
     const im = img(`product_${cu.prod}`);

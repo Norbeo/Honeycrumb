@@ -1,3 +1,8 @@
 {
-  "images": {}
+  "images": {
+    "baker": "baker.png",
+    "cust_01": "cust_01.png",
+    "cust_02": "cust_02.png",
+    "golden": "golden.png"
+  }
 }
