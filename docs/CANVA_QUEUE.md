@@ -26,7 +26,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | MAHeoPKGIcc |
 | [x] | P19 | 16:9 | 1 --seams --teal cust_16,cust_20 ; cust_16,cust_17,cust_18,cust_19,cust_20,cust_21,cust_22 | P19_clients_C.png | MAHeowUtoYY |
 | [x] | P20 | 16:9 | 1 --seams --teal cust_24 ; cust_23,cust_24,cust_25,cust_26,cust_27,cust_28,cust_29 | P20_clients_D.png | MAHepLc9rhs |
-| [ ] | P21 | 16:9 | 1 --seams ; cust_30,cust_31,cust_32,cust_33,cust_34,cust_35,cust_36 | P21_clients_E.png | |
+| [x] | P21 | 16:9 | 1 --seams ; cust_30,cust_31,cust_32,cust_33,cust_34,cust_35,cust_36 | P21_clients_E.png | MAHepYqphB0 |
 | [ ] | P22 | 16:9 | 1 --seams ; cust_37,cust_38,cust_39,cust_40,cust_41,cust_42,cust_43 | P22_clients_F.png | |
 
 P20 à P22 (24 déc., demande « trop peu de clients différents ») : une par heure, références MAHejuL8RgE + MAHekkkM3Zk. Aucun bleu-vert, turquoise ni vert dans les tenues (se confond avec le fond). Découper avec --seams (sujets qui se frôlent) et --teal <noms> pour toute tenue verte ou bleu-vert. Enfants : ajouter leur nom dans CUST_H (src/render/scene.js), 49 à 50.
