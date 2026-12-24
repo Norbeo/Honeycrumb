@@ -59,6 +59,7 @@ function chibi(c, x, y, o, t) {
 const BG = {
   counter: { floor: 0.597, win: [0.284, 0.13, 0.137, 0.177], door: [0.032, 0.374, 0.082, 0.1] },
   tea: { floor: 0.596, win: [0.286, 0.158, 0.133, 0.146], door: [0.033, 0.376, 0.076, 0.097] },
+  hall: { floor: 0.574, win: [0.279, 0.098, 0.116, 0.29], arch: 0.85 },
   terrace: { floor: 0.596, sky: true }, // en plein air : c'est toute la scène qui change avec l'heure
 };
 const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
@@ -287,8 +288,9 @@ export class Scene {
   tintWindow(c, meta) {
     const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8); if (!night && !dusk) return;
     const ky = this.wallH / meta.floor; const [fx, fy, fw, fh] = meta.win; const x = fx * W, y = fy * ky, w = fw * W, h = fh * ky;
-    c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = night ? '#5663a8' : '#ffc39a'; rr(c, x, y, w, h, 3); c.fill();
-    if (meta.door) { const [dx, dy, dw, dh] = meta.door; const r = (dw * W) / 2; c.beginPath(); c.moveTo(dx * W, (dy + dh) * ky); c.lineTo(dx * W, dy * ky + r * 0.8); c.ellipse((dx + dw / 2) * W, dy * ky + r * 0.8, r, r * 0.8, 0, Math.PI, 0); c.lineTo((dx + dw) * W, (dy + dh) * ky); c.closePath(); c.fill(); }
+    c.save(); if (night) c.globalCompositeOperation = 'multiply'; c.fillStyle = night ? '#5663a8' : 'rgba(255,176,130,.55)'; const arch = (ax, ay, aw, ah, k) => { const r = aw / 2; c.beginPath(); c.moveTo(ax, ay + ah); c.lineTo(ax, ay + r * k); c.ellipse(ax + r, ay + r * k, r, r * k, 0, Math.PI, 0); c.lineTo(ax + aw, ay + ah); c.closePath(); c.fill(); };
+    if (meta.arch) arch(x, y, w, h, meta.arch); else { rr(c, x, y, w, h, 3); c.fill(); }
+    if (meta.door) { const [dx, dy, dw, dh] = meta.door; arch(dx * W, dy * ky, dw * W, dh * ky, 0.8); }
     c.restore();
     if (night) { ell(c, x + w * 0.78, y + h * 0.24, 4, 4, '#fff3b0'); for (const [a, b] of [[0.16, 0.2], [0.34, 0.36], [0.7, 0.72], [0.2, 0.78], [0.88, 0.62]]) ell(c, x + a * w, y + b * h, 0.9, 0.9, '#fff'); }
   }
