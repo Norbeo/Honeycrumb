@@ -38,6 +38,11 @@
     "furn_tea": "furn_tea.png",
     "furn_terrace": "furn_terrace.png",
     "golden": "golden.png",
+    "nav_goals": "nav_goals.png",
+    "nav_menu": "nav_menu.png",
+    "nav_reno": "nav_reno.png",
+    "nav_shop": "nav_shop.png",
+    "nav_upgrades": "nav_upgrades.png",
     "product_croissant": "product_croissant.png",
     "product_cupcake": "product_cupcake.png",
     "product_dream": "product_dream.png",
@@ -65,6 +70,9 @@
     "table_counter": "table_counter.png",
     "table_hall": "table_hall.png",
     "table_tea": "table_tea.png",
-    "table_terrace": "table_terrace.png"
+    "table_terrace": "table_terrace.png",
+    "ui_coin": "ui_coin.png",
+    "ui_honey": "ui_honey.png",
+    "ui_star": "ui_star.png"
   }
 }

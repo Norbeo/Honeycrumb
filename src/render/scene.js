@@ -312,7 +312,7 @@ export class Scene {
     for (const p of this.parts) {
       const a = Math.max(0, Math.min(1, p.life / p.max)); c.globalAlpha = Math.min(1, a * 1.6);
       if (p.type === 'text') { c.font = '800 12px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#fff'; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
-      else if (p.type === 'coin') { ell(c, p.x, p.y, 4.2, 4.2, '#ffd35a', true); }
+      else if (p.type === 'coin') { const ci = img('ui_coin'); if (ci) c.drawImage(ci, p.x - 6, p.y - 6, 12, 12); else ell(c, p.x, p.y, 4.2, 4.2, '#ffd35a', true); }
       else if (p.type === 'heart') { c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(p.x - 2.2, p.y, 2.6, 0, Math.PI * 2); c.arc(p.x + 2.2, p.y, 2.6, 0, Math.PI * 2); c.moveTo(p.x - 4.8, p.y + 0.8); c.lineTo(p.x, p.y + 6); c.lineTo(p.x + 4.8, p.y + 0.8); c.fill(); }
       else if (p.type === 'spark') { c.fillStyle = '#fff3a0'; c.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
       else if (p.type === 'conf') { c.fillStyle = p.color; c.fillRect(p.x, p.y, 5, 3); }

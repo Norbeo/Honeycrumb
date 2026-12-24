@@ -16,7 +16,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P08 | 16:9 | 2 ; equip_counter_0,equip_counter_1,equip_counter_2,equip_counter_3,equip_tea_0,equip_tea_1,equip_tea_2,equip_tea_3 | P08_equipements_A.png | MAHelvrRMUE |
 | [x] | P09 | 16:9 | 2 ; equip_terrace_0,equip_terrace_1,equip_terrace_2,equip_terrace_3,equip_hall_0,equip_hall_1,equip_hall_2,equip_hall_3 | P09_equipements_B.png | MAHelymVbsM |
 | [x] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | MAHemKTDq7g |
-| [ ] | P11 | 16:9 | 2 --square ; ui_coin,ui_honey,ui_star,nav_menu,nav_upgrades,nav_goals,nav_reno,nav_shop | P11_icones_A.png | |
+| [x] | P11 | 16:9 | 2 --square ; ui_coin,ui_honey,ui_star,nav_menu,nav_upgrades,nav_goals,nav_reno,nav_shop | P11_icones_A.png | MAHemQGQWKY |
 | [ ] | P12 | 4:3 | 3 --square ; ui_rush,ui_warp,ui_vip,ui_gift,ui_whisk,ui_crate,ui_trophy,ui_gear,room_counter,room_tea,room_terrace,room_hall | P12_icones_B.png | |
 | [ ] | P13 | 4:3 | décor room_bg_counter | P13_decor_comptoir.png | |
 | [ ] | P14 | 4:3 | décor room_bg_tea | P14_decor_salon.png | |
@@ -27,3 +27,4 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 
 ## À déposer sur le PC (éteint depuis le 24 déc., 0 h 46)
 - P10 : art-src/P10_mobilier.png + découpes furn_counter, furn_tea, furn_terrace, furn_hall, table_counter, table_tea, table_terrace, table_hall, furn_counter_marble
+- P11 : art-src/P11_icones_A.png + découpes ui_coin, ui_honey, ui_star, nav_menu, nav_upgrades, nav_goals, nav_reno, nav_shop

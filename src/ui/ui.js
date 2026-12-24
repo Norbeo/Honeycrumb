@@ -314,7 +314,7 @@ export function createUI(game, scene) {
       <div class="card"><div class="pic">⚡</div><div class="body"><div class="name">${t('shop.rushHoney')}</div><div class="sub">${t('shop.rushDesc')}</div></div><button class="btn honey" data-act="rushHoney" data-testid="shop-rush-honey">${iconHTML('ui_honey', '🍯')} ${CFG.rushHoneyCost}</button></div>
       <div class="card"><div class="pic">⏩</div><div class="body"><div class="name">${t('shop.warp')}</div><div class="sub" id="warp-sub"></div></div><button class="btn honey" data-act="warp" data-testid="shop-warp">${iconHTML('ui_honey', '🍯')} ${CFG.warpHoneyCost}</button></div>
       <div class="sec"><span>${t('shop.honey')}</span></div>` +
-      SHOP_ITEMS.filter((i) => i.kind === 'honey').map((i) => `<div class="card"><div class="pic">🍯</div><div class="body"><div class="name">${t('shop.' + i.id)}</div><div class="sub">${iconHTML('ui_honey', '🍯')} ${i.honey}</div></div>${priceBtn(i.id)}</div>`).join('') +
+      SHOP_ITEMS.filter((i) => i.kind === 'honey').map((i) => `<div class="card"><div class="pic">${iconHTML('ui_honey', '🍯')}</div><div class="body"><div class="name">${t('shop.' + i.id)}</div><div class="sub">${iconHTML('ui_honey', '🍯')} ${i.honey}</div></div>${priceBtn(i.id)}</div>`).join('') +
       `<div class="sec"><span>${t('shop.offers')}</span></div>
       <div class="card"><div class="pic">🎁</div><div class="body"><div class="name">${t('shop.starter')}</div><div class="sub">${t('shop.starterDesc')}</div></div>${priceBtn('starter')}</div>
       <div class="card"><div class="pic">🥄</div><div class="body"><div class="name">${t('shop.golden_whisk')}</div><div class="sub">${t('shop.goldenDesc')}</div></div>${priceBtn('golden_whisk')}</div>
