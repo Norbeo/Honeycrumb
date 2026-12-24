@@ -8,6 +8,9 @@ import {
   GOALS, ACH_GROUPS, ACHIEVEMENTS, LOGIN_REWARDS, DAILY_REWARD, SHOP_ITEMS,
 } from '../data/content.js';
 import { iconHTML } from '../render/assets.js';
+
+const LOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><rect x="4" y="10" width="16" height="12" rx="4" fill="#f7bf45" stroke="#6b4423" stroke-width="2"/><circle cx="12" cy="16" r="2" fill="#6b4423"/></svg>';
+const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5fbf7a" stroke="#6b4423" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 import { priceOf, iapAvailable } from '../services/iap.js';
 import { isNative } from '../services/platform.js';
 import { CONFIG } from '../services/config.js';
@@ -49,8 +52,9 @@ export function createUI(game, scene) {
       if (ui.modalOpen) ui.modalQueue.push(open); else open();
     });
   }
-  function toast(text) {
-    const el = document.createElement('div'); el.className = 'toast'; el.textContent = text; $('#toast-root').appendChild(el); setTimeout(() => el.remove(), 2500);
+  // html : uniquement pour nos propres textes avec icônes, jamais pour une saisie.
+  function toast(text, html = false) {
+    const el = document.createElement('div'); el.className = 'toast'; el[html ? 'innerHTML' : 'textContent'] = text; $('#toast-root').appendChild(el); setTimeout(() => el.remove(), 2500);
     while ($('#toast-root').children.length > 2) $('#toast-root').firstChild.remove();
   }
   const rewardLine = (g) => [g.coins ? `${iconHTML('ui_coin', '🪙')} ${fmt(g.coins)}` : '', g.honey ? `${iconHTML('ui_honey', '🍯')} ${g.honey}` : ''].filter(Boolean).join('  ');
@@ -121,7 +125,7 @@ export function createUI(game, scene) {
       const prevOpen = r.index === 0 || E.hasRoom(s(), ROOMS[r.index - 1].id);
       b.classList.toggle('can', !open && prevOpen && s().coins >= r.cost);
       b.querySelector('.badge').hidden = !(open && ui.tab === 'upgrades' && E.upgradeAvailable(s(), id));
-      b.querySelector('.rt-sub').textContent = open ? '' : `🔒 ${fmt(r.cost)}`;
+      const sub = open ? '' : `${LOCK} ${fmt(r.cost)}`; const el = b.querySelector('.rt-sub'); if (el.dataset.v !== sub) { el.dataset.v = sub; el.innerHTML = sub; }
     });
   }
   function setRoom(id) { game.room = id; scene.setRoom(id); ui.panel = null; renderPanel(); }
@@ -298,7 +302,7 @@ export function createUI(game, scene) {
         $('#r-gain', el).textContent = fmt(gain); $('#r-have', el).textContent = fmt(st.stars);
         $('#r-bonus', el).textContent = `x${fmt(1 + CFG.starBonus * st.stars)}`; $('#r-after', el).textContent = `x${fmt(1 + CFG.starBonus * (st.stars + gain))}`;
         $('#r-go', el).disabled = gain < 1; $('#r-hint', el).textContent = gain < 1 ? t('reno.need') : '';
-        el.querySelectorAll('[data-h]').forEach((c) => { const h = HERITAGE.find((x) => x.id === c.dataset.h); const on = st.stars >= h.stars; c.querySelector('.hk').textContent = on ? '✅' : '🔒'; c.classList.toggle('locked', !on); });
+        el.querySelectorAll('[data-h]').forEach((c) => { const h = HERITAGE.find((x) => x.id === c.dataset.h); const on = st.stars >= h.stars; c.querySelector('.hk').innerHTML = on ? CHECK : LOCK; c.classList.toggle('locked', !on); });
       },
     };
   }
@@ -392,7 +396,7 @@ export function createUI(game, scene) {
   async function showGolden() {
     const base = game.goldenAmount();
     const res = await modal({
-      title: `✨ ${t('golden.title')}`, html: `<p>${t('golden.body')}</p><div class="big-reward">${iconHTML('ui_coin', '🪙')} +${fmt(base)}</div>`,
+      title: t('golden.title'), html: `<p>${t('golden.body')}</p><div class="big-reward">${iconHTML('ui_coin', '🪙')} +${fmt(base)}</div>`,
       actions: [{ label: `▶ ${t('golden.double')} (+${fmt(base * 2)})`, cls: 'honey', id: 'golden-double', value: 'ad', onClick: async () => { const ok = await game.watchAd(); if (!ok) return 'keep'; } }, { label: t('offline.collect'), id: 'golden-collect', value: 'x1' }],
       dismiss: false,
     });

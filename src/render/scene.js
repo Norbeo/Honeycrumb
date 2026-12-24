@@ -256,7 +256,9 @@ export class Scene {
     const cu = list.find((x) => !x.tipped && x.state !== 'leave' && x.x > 40); if (!cu) return;
     const y = cu.y + 12 + Math.abs(Math.sin(this.t * 4)) * 6;
     c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(cu.x, cu.y - 18, 20 + ((this.t * 14) % 10), 0, Math.PI * 2); c.stroke();
-    c.font = '20px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText('👆', cu.x + 2, y);
+    // Flèche de miel qui pointe vers le client à toucher
+    c.beginPath(); [[0, -10], [10, 1], [4.5, 1], [4.5, 10], [-4.5, 10], [-4.5, 1], [-10, 1]].forEach(([dx, dy], i) => c[i ? 'lineTo' : 'moveTo'](cu.x + 2 + dx, y + dy)); c.closePath();
+    c.lineJoin = 'round'; c.strokeStyle = OUT; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#ffc94d'; c.lineWidth = 1.5; c.fillStyle = '#ffc94d'; c.fill(); c.stroke();
   }
   drawTables(c, s, th) {
     const lace = this.room === 'tea' && s.equip['tea.1'] && !img('equip_tea_1');

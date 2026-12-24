@@ -2,7 +2,7 @@ import './style.css';
 import { Game } from './game.js';
 import { Scene } from './render/scene.js';
 import { createUI } from './ui/ui.js';
-import { loadAssets } from './render/assets.js';
+import { loadAssets, iconHTML } from './render/assets.js';
 import { setLang, t } from './i18n/index.js';
 import { sfx, setSoundEnabled, setMusicEnabled, unlockAudio, pauseAudio } from './audio.js';
 import { fmt } from './core/format.js';
@@ -44,7 +44,7 @@ async function boot() {
       case 'milestone': sfx('level'); scene.burst(); ui.toast(t('menu.milestone', { product: t('product.' + d.id) })); buzz(ImpactStyle.Medium); break;
       case 'deny': sfx('error'); break;
       case 'ach': sfx('reward'); ui.toast(t('ach.unlocked', { name: `${t('ach.' + d.group)} ${d.tier}` })); break;
-      case 'reward': sfx('reward'); if (d.coins || d.honey) ui.toast(t('toast.reward', { text: [d.coins ? fmt(d.coins) + ' 🪙' : '', d.honey ? d.honey + ' 🍯' : ''].filter(Boolean).join(' ') })); break;
+      case 'reward': sfx('reward'); if (d.coins || d.honey) ui.toast(t('toast.reward', { text: [d.coins ? `${iconHTML('ui_coin', '🪙')} ${fmt(d.coins)}` : '', d.honey ? `${iconHTML('ui_honey', '🍯')} ${d.honey}` : ''].filter(Boolean).join(' ') }), true); break;
       case 'room': sfx('level'); scene.burst(); break;
       case 'reno': sfx('reno'); scene.burst(); break;
       case 'warp': sfx('reward'); ui.toast(t('shop.warped', { n: fmt(d.coins) })); break;

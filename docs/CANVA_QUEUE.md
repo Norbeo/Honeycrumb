@@ -23,7 +23,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P15 | 4:3 | décor room_bg_terrace | P15_decor_terrasse.png | MAHenVzOhLQ |
 | [x] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | MAHenhjMB3E |
 | [x] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | MAHen_AuM_k |
-| [ ] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | |
+| [x] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | MAHeoPKGIcc |
 
 ## À déposer sur le PC (éteint depuis le 24 déc., 0 h 46)
 - P10 : art-src/P10_mobilier.png + découpes furn_counter, furn_tea, furn_terrace, furn_hall, table_counter, table_tea, table_terrace, table_hall, furn_counter_marble
@@ -34,3 +34,5 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 - P15 : art-src/P15_decor_terrasse.png
 - P16 : art-src/P16_decor_fetes.png
 - P17 : art-src/P17_icone_appli.png + store/icon_512.png
+- P18 : art-src/P18_banniere.png + store/feature_1024x500.png + store/logo.png
+- Captures : store/screens/fr et store/screens/en
