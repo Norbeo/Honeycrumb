@@ -58,6 +58,7 @@ function chibi(c, x, y, o, t) {
 // Décors illustrés, mesurés sur chaque image (fractions) : floor = ligne mur/sol, win et door = vitres [x, y, largeur, hauteur], teintées selon l'heure.
 const BG = {
   counter: { floor: 0.597, win: [0.284, 0.13, 0.137, 0.177], door: [0.032, 0.374, 0.082, 0.1] },
+  tea: { floor: 0.596, win: [0.286, 0.158, 0.133, 0.146], door: [0.033, 0.376, 0.076, 0.097] },
 };
 const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
 const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
@@ -158,7 +159,7 @@ export class Scene {
       case 'toSeat': if (move()) { c.state = 'eat'; c.timer = rand(3.5, 6); } break;
       case 'eat':
         c.timer -= dt;
-        if (c.timer <= 0) { c.seat.taken = false; c.tx = this.doorX - 24; c.ty = this.walkY + 6; c.state = 'leave'; this.parts.push({ type: 'heart', x: c.x, y: c.y - 42, vy: -16, life: 0.9, max: 0.9 }); }
+        if (c.timer <= 0) { c.seat.taken = false; c.tx = this.doorX - 24; c.ty = this.walkY + 6; c.state = 'leave'; this.parts.push({ type: 'heart', x: c.x, y: c.y - 62, vy: -16, life: 0.9, max: 0.9 }); }
         break;
       case 'leave': if (move()) c.dead = true; break;
       default: break;
@@ -176,8 +177,8 @@ export class Scene {
     if (!best) return null;
     best.tipped = true; best.look.happy = true;
     const tip = E.tipValue(s, this.room, now);
-    this.parts.push({ type: 'text', text: '+' + fmt(tip), x: best.x, y: best.y - 52, vy: -26, life: 1, max: 1, color: '#d6457a' });
-    for (let i = 0; i < 3; i++) this.parts.push({ type: 'heart', x: best.x + rand(-8, 8), y: best.y - 38, vx: rand(-14, 14), vy: rand(-34, -18), life: 0.8, max: 0.8 });
+    this.parts.push({ type: 'text', text: '+' + fmt(tip), x: best.x, y: best.y - 68, vy: -26, life: 1, max: 1, color: '#d6457a' });
+    for (let i = 0; i < 3; i++) this.parts.push({ type: 'heart', x: best.x + rand(-8, 8), y: best.y - 60, vx: rand(-14, 14), vy: rand(-34, -18), life: 0.8, max: 0.8 });
     this.cb.onTip(this.room, tip);
     return 'tip';
   }
