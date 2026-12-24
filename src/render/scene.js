@@ -62,7 +62,7 @@ const BG = {
   hall: { floor: 0.574, win: [0.279, 0.098, 0.116, 0.29], arch: 0.85 },
   terrace: { floor: 0.596, sky: true }, // en plein air : c'est toute la scène qui change avec l'heure
 };
-const CUST_H = { cust_02: 49, cust_09: 49, cust_21: 50, cust_32: 52, cust_35: 48 }; // enfants : plus petits que les adultes (58 par défaut)
+const CUST_H = { cust_02: 49, cust_09: 49, cust_21: 50, cust_32: 52, cust_35: 48, cust_41: 66, cust_43: 61 }; // enfants plus petits, haut-de-forme et couronne en plus (58 par défaut)
 const CUST_IDS = Array.from({ length: 60 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
 
 function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
