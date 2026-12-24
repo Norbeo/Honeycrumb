@@ -9,3 +9,5 @@
 Quota (« cooling down ») : ne rien relancer, compteur +1, reprogrammer dans 60 min (l'utilisateur veut une heure entre chaque essai, réussi ou non). Image ratée : jamais deux fois le même prompt ; le modifier une seule fois, sinon noter et passer à la suite. Refus de contenu ou crédits épuisés : s'arrêter et prévenir. « stop » de l'utilisateur : s'arrêter.
 
 File terminée : ne plus reprogrammer. Intégrer mobilier (furn_*, table_*), icônes ui_*, icône Android et écran de démarrage (P17), remplacer les emojis, npm test, npm run deploy, npm run e2e, captures, push, vérifier GitHub Actions, bilan à l'utilisateur avec capture et images à refaire.
+
+Icône d'appli : `python3 scripts/app_icons.py` régénère icônes Android, écran de démarrage, favicon et icône Play Store depuis P17 (page 4 du design d'export, 1254×1254).

@@ -22,7 +22,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P14 | 4:3 | décor room_bg_tea | P14_decor_salon.png | MAHenIBfwLA |
 | [x] | P15 | 4:3 | décor room_bg_terrace | P15_decor_terrasse.png | MAHenVzOhLQ |
 | [x] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | MAHenhjMB3E |
-| [ ] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | |
+| [x] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | MAHen_AuM_k |
 | [ ] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | |
 
 ## À déposer sur le PC (éteint depuis le 24 déc., 0 h 46)
@@ -33,3 +33,4 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 - P14 : art-src/P14_decor_salon.png
 - P15 : art-src/P15_decor_terrasse.png
 - P16 : art-src/P16_decor_fetes.png
+- P17 : art-src/P17_icone_appli.png + store/icon_512.png
