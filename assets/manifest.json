@@ -55,6 +55,10 @@
     "product_tart": "product_tart.png",
     "product_waffle": "product_waffle.png",
     "product_wedding": "product_wedding.png",
+    "room_counter": "room_counter.png",
+    "room_hall": "room_hall.png",
+    "room_tea": "room_tea.png",
+    "room_terrace": "room_terrace.png",
     "staff_auguste": "staff_auguste.png",
     "staff_bram": "staff_bram.png",
     "staff_celeste": "staff_celeste.png",
@@ -72,7 +76,15 @@
     "table_tea": "table_tea.png",
     "table_terrace": "table_terrace.png",
     "ui_coin": "ui_coin.png",
+    "ui_crate": "ui_crate.png",
+    "ui_gear": "ui_gear.png",
+    "ui_gift": "ui_gift.png",
     "ui_honey": "ui_honey.png",
-    "ui_star": "ui_star.png"
+    "ui_rush": "ui_rush.png",
+    "ui_star": "ui_star.png",
+    "ui_trophy": "ui_trophy.png",
+    "ui_vip": "ui_vip.png",
+    "ui_warp": "ui_warp.png",
+    "ui_whisk": "ui_whisk.png"
   }
 }

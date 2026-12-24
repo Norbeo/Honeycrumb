@@ -32,6 +32,11 @@ if green:  # fond vert : détourage par la teinte (retire aussi les ombres verte
     alpha[leaf[zl]] = 1; d[leaf[zl]] = 999; leafpx = ndi.binary_dilation(leaf[zl], iterations=2)
 else:
     d = np.sqrt(((rgb - bg) ** 2).sum(2)); alpha = np.clip((d - a.near) / (a.far - a.near), 0, 1)
+    # fond clair : seuls le fond relié au bord et les vrais jours (anse, engrenage) sont retirés, pas les blancs de l'objet
+    zl, zn = ndi.label(d < a.near); border = set(np.unique(np.concatenate([zl[0], zl[-1], zl[:, 0], zl[:, -1]]))); keepbg = np.zeros(zn + 1, bool)
+    idx = range(1, zn + 1); med = ndi.median(d, zl, idx); ar = ndi.sum(np.ones_like(d), zl, idx)
+    for i, (v, n_) in enumerate(zip(med, ar), 1): keepbg[i] = i in border or (v < 4 and n_ > 250)
+    bgm = keepbg[zl]; far = ndi.distance_transform_edt(~bgm) > 3; alpha[far] = 1; d = np.where(far, 999, d)
 # l'intérieur d'un objet reste opaque : seule la frange proche du fond est translucide
 solid = alpha >= 1; hole = d < a.near
 hole = ndi.binary_opening(hole, iterations=2)

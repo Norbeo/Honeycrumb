@@ -62,11 +62,11 @@ export function createUI(game, scene) {
       <div class="hud-right">
         <button class="pill" id="h-honey" data-testid="honey">${iconHTML('ui_honey', '🍯')}<span id="h-honey-n">0</span><i class="plus">+</i></button>
         <div class="pill" id="h-stars">${iconHTML('ui_star', '⭐')}<span id="h-stars-n">0</span></div>
-        <button class="iconbtn" id="h-set" aria-label="${t('set.title')}" data-testid="settings">⚙️</button>
+        <button class="iconbtn" id="h-set" aria-label="${t('set.title')}" data-testid="settings">${iconHTML('ui_gear', '⚙️')}</button>
       </div>`;
     $('#h-honey').onclick = () => setTab('shop');
     $('#h-set').onclick = openSettings;
-    $('#scene-overlay').innerHTML = `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>👑 VIP</div><div class="room-name" id="roomname"></div>`;
+    $('#scene-overlay').innerHTML = `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>${iconHTML('ui_vip', '👑')} VIP</div><div class="room-name" id="roomname"></div>`;
     $('#boost').onclick = async () => { await game.rushByAd(); };
   }
   function updateHud() {
@@ -77,7 +77,7 @@ export function createUI(game, scene) {
     $('#h-stars-n').textContent = fmt(st.stars);
     const left = Math.max(0, (st.rushUntil - now) / 1000);
     const b = $('#boost'); b.classList.toggle('active', left > 0);
-    b.innerHTML = left > 0 ? `⚡ x2 ${fmtTime(left)}` : `▶ ${t('hud.boost')}`;
+    b.innerHTML = left > 0 ? `${iconHTML('ui_rush', '⚡')} x2 ${fmtTime(left)}` : `▶ ${t('hud.boost')}`;
     $('#vip').hidden = !st.vip;
     $('#roomname').textContent = t('room.' + game.room);
   }
@@ -238,7 +238,7 @@ export function createUI(game, scene) {
         s().daily.missions.map((m, i) => `<div class="card" data-i="${i}" data-testid="mission-${i}"><div class="pic">🎯</div><div class="body"><div class="name"></div><div class="sub"></div><div class="bar"><i></i></div></div><button class="btn honey"></button></div>`).join('') + `<div class="muted center" id="allbonus"></div>`;
     } else {
       body = `<div class="sec"><span>${t('ach.count', { n: E.achCount(s()) + '/' + ACHIEVEMENTS.length })}</span><span class="muted">${t('ach.bonus')}</span></div>` +
-        ACH_GROUPS.map((g) => `<div class="card" data-g="${g.id}"><div class="pic">🏆</div><div class="body"><div class="name"><span>${t('ach.' + g.id)}</span><em></em></div><div class="sub"></div><div class="bar"><i></i></div></div></div>`).join('');
+        ACH_GROUPS.map((g) => `<div class="card" data-g="${g.id}"><div class="pic">${iconHTML('ui_trophy', '🏆')}</div><div class="body"><div class="name"><span>${t('ach.' + g.id)}</span><em></em></div><div class="sub"></div><div class="bar"><i></i></div></div></div>`).join('');
     }
     el.innerHTML = head + body;
     el.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { ui.seg.goals = b.dataset.seg; setTab('goals'); }; });
@@ -285,7 +285,7 @@ export function createUI(game, scene) {
       <p class="muted" id="r-hint"></p><button class="btn pink" style="width:100%" id="r-go" data-testid="reno-go">${t('reno.go')}</button></div>
       <p class="muted center">${t('reno.sub')}</p><p class="muted center">${t('reno.keeps')}</p>
       <div class="sec"><span>${t('her.title')}</span></div>` +
-      HERITAGE.map((h) => `<div class="card" data-h="${h.id}"><div class="pic">🎁</div><div class="body"><div class="name">${t('her.' + h.id)}</div><div class="sub">${h.stars} ${t('common.stars')}</div></div><span class="hk">🔒</span></div>`).join('');
+      HERITAGE.map((h) => `<div class="card" data-h="${h.id}"><div class="pic">${iconHTML('ui_gift', '🎁')}</div><div class="body"><div class="name">${t('her.' + h.id)}</div><div class="sub">${h.stars} ${t('common.stars')}</div></div><span class="hk">🔒</span></div>`).join('');
     $('#r-go', el).onclick = async () => {
       const gain = E.starsOnReset(s()); if (gain < 1) return;
       const r = await modal({ title: t('nav.reno'), html: `<p>${t('reno.confirm', { n: gain })}</p>`, actions: [{ label: t('reno.go'), cls: 'pink', value: 'ok', id: 'reno-confirm' }, { label: t('common.cancel'), value: 'no' }] });
@@ -307,17 +307,17 @@ export function createUI(game, scene) {
   function buildShop(el) {
     const priceBtn = (id, cls = 'honey') => `<button class="btn ${cls}" data-buy="${id}" data-testid="shop-${id}"><span class="bl"></span><small class="cost"></small></button>`;
     el.innerHTML = `
-      <div class="card" style="display:block"><div class="name">👑 ${t('shop.vip')}</div><div class="sub">${t('shop.vipDesc')}</div>
+      <div class="card" style="display:block"><div class="name">${iconHTML('ui_vip', '👑')} ${t('shop.vip')}</div><div class="sub">${t('shop.vipDesc')}</div>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="btn honey" style="flex:1;flex-direction:column" data-buy="vip_weekly" data-testid="shop-vip_weekly">${t('shop.weekly')}<small class="p-vip_weekly"></small></button><button class="btn honey" style="flex:1;flex-direction:column" data-buy="vip_monthly" data-testid="shop-vip_monthly">${t('shop.monthly')}<small class="p-vip_monthly"></small></button></div></div>
       <div class="sec"><span>${t('shop.boosts')}</span></div>
-      <div class="card"><div class="pic">⚡</div><div class="body"><div class="name">${t('shop.rushAd')}</div><div class="sub">${t('shop.rushDesc')}</div></div><button class="btn" data-act="rushAd" data-testid="shop-rush-ad">▶</button></div>
-      <div class="card"><div class="pic">⚡</div><div class="body"><div class="name">${t('shop.rushHoney')}</div><div class="sub">${t('shop.rushDesc')}</div></div><button class="btn honey" data-act="rushHoney" data-testid="shop-rush-honey">${iconHTML('ui_honey', '🍯')} ${CFG.rushHoneyCost}</button></div>
-      <div class="card"><div class="pic">⏩</div><div class="body"><div class="name">${t('shop.warp')}</div><div class="sub" id="warp-sub"></div></div><button class="btn honey" data-act="warp" data-testid="shop-warp">${iconHTML('ui_honey', '🍯')} ${CFG.warpHoneyCost}</button></div>
+      <div class="card"><div class="pic">${iconHTML('ui_rush', '⚡')}</div><div class="body"><div class="name">${t('shop.rushAd')}</div><div class="sub">${t('shop.rushDesc')}</div></div><button class="btn" data-act="rushAd" data-testid="shop-rush-ad">▶</button></div>
+      <div class="card"><div class="pic">${iconHTML('ui_rush', '⚡')}</div><div class="body"><div class="name">${t('shop.rushHoney')}</div><div class="sub">${t('shop.rushDesc')}</div></div><button class="btn honey" data-act="rushHoney" data-testid="shop-rush-honey">${iconHTML('ui_honey', '🍯')} ${CFG.rushHoneyCost}</button></div>
+      <div class="card"><div class="pic">${iconHTML('ui_warp', '⏩')}</div><div class="body"><div class="name">${t('shop.warp')}</div><div class="sub" id="warp-sub"></div></div><button class="btn honey" data-act="warp" data-testid="shop-warp">${iconHTML('ui_honey', '🍯')} ${CFG.warpHoneyCost}</button></div>
       <div class="sec"><span>${t('shop.honey')}</span></div>` +
-      SHOP_ITEMS.filter((i) => i.kind === 'honey').map((i) => `<div class="card"><div class="pic">${iconHTML('ui_honey', '🍯')}</div><div class="body"><div class="name">${t('shop.' + i.id)}</div><div class="sub">${iconHTML('ui_honey', '🍯')} ${i.honey}</div></div>${priceBtn(i.id)}</div>`).join('') +
+      SHOP_ITEMS.filter((i) => i.kind === 'honey').map((i) => `<div class="card"><div class="pic">${iconHTML(i.id === 'honey_l' ? 'ui_crate' : 'ui_honey', '🍯')}</div><div class="body"><div class="name">${t('shop.' + i.id)}</div><div class="sub">${iconHTML('ui_honey', '🍯')} ${i.honey}</div></div>${priceBtn(i.id)}</div>`).join('') +
       `<div class="sec"><span>${t('shop.offers')}</span></div>
-      <div class="card"><div class="pic">🎁</div><div class="body"><div class="name">${t('shop.starter')}</div><div class="sub">${t('shop.starterDesc')}</div></div>${priceBtn('starter')}</div>
-      <div class="card"><div class="pic">🥄</div><div class="body"><div class="name">${t('shop.golden_whisk')}</div><div class="sub">${t('shop.goldenDesc')}</div></div>${priceBtn('golden_whisk')}</div>
+      <div class="card"><div class="pic">${iconHTML('ui_gift', '🎁')}</div><div class="body"><div class="name">${t('shop.starter')}</div><div class="sub">${t('shop.starterDesc')}</div></div>${priceBtn('starter')}</div>
+      <div class="card"><div class="pic">${iconHTML('ui_whisk', '🥄')}</div><div class="body"><div class="name">${t('shop.golden_whisk')}</div><div class="sub">${t('shop.goldenDesc')}</div></div>${priceBtn('golden_whisk')}</div>
       <div class="center" style="margin-top:10px"><button class="btn small" data-act="restore" data-testid="shop-restore">${t('shop.restore')}</button></div>
       ${isNative ? '' : `<p class="muted center">${t('shop.testMode')}</p>`}`;
     el.onclick = async (e) => {
@@ -401,7 +401,7 @@ export function createUI(game, scene) {
   async function showLogin() {
     const lg = M.loginState(s(), game.now()); if (!lg.canClaim) return;
     const rw = M.grantPreview(s(), LOGIN_REWARDS[lg.nextDay - 1], game.now());
-    const res = await modal({ title: `🎁 ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().vip ? '<p class="muted">👑 +5 🍯</p>' : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
+    const res = await modal({ title: `${iconHTML('ui_gift', '🎁')} ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().vip ? '<p class="muted">👑 +5 🍯</p>' : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
     if (res === 'ok') game.claimLogin();
   }
 

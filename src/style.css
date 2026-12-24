@@ -105,6 +105,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .nav-btn img.ico { width: 32px; height: 32px; }
 .nav-btn.cur img.ico { transform: scale(1.12); }
 .coins img.ico { width: 1.35em; height: 1.35em; margin-right: 4px; }
+.iconbtn img.ico { width: 24px; height: 24px; }
+.rt-ico img.ico { width: 26px; height: 26px; }
+.boost-btn img.ico { width: 1.4em; height: 1.4em; }
 .pill img.ico { width: 1.5em; height: 1.5em; }
 .nav-btn .emo { line-height: 26px; height: 26px; }
 .nav-btn.cur { background: rgba(255, 255, 255, .5); box-shadow: inset 0 3px 0 var(--cocoa); }
