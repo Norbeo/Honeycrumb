@@ -16,7 +16,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 
 async function boot() {
-  await loadAssets();
+  const splash = document.getElementById('boot'); const fill = splash?.querySelector('i');
+  await loadAssets((r) => { if (fill) fill.style.width = `${Math.round(r * 100)}%`; });
   const game = new Game();
   await game.init();
   setLang(game.s.settings.lang); setSoundEnabled(game.s.settings.sound); setMusicEnabled(game.s.settings.music);
@@ -24,7 +25,7 @@ async function boot() {
 
   const canvas = document.getElementById('scene');
   let ui;
-  const scene = new Scene(canvas, { onTip: (room, amount) => game.tip(room, amount), onGolden: () => ui.showGolden() });
+  const scene = new Scene(canvas, { onTip: (room, amount, guest) => game.tip(room, amount, guest), onGolden: () => ui.showGolden() });
   scene.onPay = () => sfx('coin');
   ui = createUI(game, scene);
   ui.init(); scene.setRoom(game.room);
@@ -33,8 +34,8 @@ async function boot() {
   const buzz = (style = ImpactStyle.Light) => { if (isNative && game.s.settings.haptics) Haptics.impact({ style }).catch(() => {}); };
 
   canvas.addEventListener('pointerdown', (e) => {
-    const r = canvas.getBoundingClientRect();
-    const res = scene.pointer(e.clientX - r.left, e.clientY - r.top, game.s, game.now());
+    const r = canvas.getBoundingClientRect(); const k = canvas.clientWidth / r.width; // k ≠ 1 quand l'interface est agrandie (tablette)
+    const res = scene.pointer((e.clientX - r.left) * k, (e.clientY - r.top) * k, game.s, game.now());
     if (res === 'tip') { sfx('tap'); buzz(); } else if (res === 'golden') { sfx('golden'); buzz(ImpactStyle.Medium); }
   });
 
@@ -45,6 +46,7 @@ async function boot() {
       case 'deny': sfx('error'); break;
       case 'ach': sfx('reward'); ui.toast(t('ach.unlocked', { name: `${t('ach.' + d.group)} ${d.tier}` })); break;
       case 'reward': sfx('reward'); if (d.coins || d.honey) ui.toast(t('toast.reward', { text: [d.coins ? `${iconHTML('ui_coin', '🪙')} ${fmt(d.coins)}` : '', d.honey ? `${iconHTML('ui_honey', '🍯')} ${d.honey}` : ''].filter(Boolean).join(' ') }), true); break;
+      case 'guest': sfx('reward'); ui.toast(t(d.step === 'new' ? 'guest.new' : 'guest.regular', { name: t('guest.' + d.id) })); break;
       case 'room': sfx('level'); scene.burst(); break;
       case 'reno': sfx('reno'); scene.burst(); break;
       case 'warp': sfx('reward'); ui.toast(t('shop.warped', { n: fmt(d.coins) })); break;
@@ -67,6 +69,7 @@ async function boot() {
   // Boucle principale
   let last = performance.now(); let acc = 0; let panelAcc = 0;
   function frame(now) {
+    if (now - last < 11) { requestAnimationFrame(frame); return; } // écrans 120 Hz : 60 images/s suffisent, la batterie dit merci
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     game.tick(dt);
     scene.update(dt, game.s, game.now()); scene.draw(game.s, game.now());
@@ -93,6 +96,7 @@ async function boot() {
   }
   window.__scene = scene;
   window.__game = game; // pratique pour le débogage et les tests (lecture seule en production)
+  if (splash) { splash.classList.add('out'); setTimeout(() => splash.remove(), 350); }
   document.documentElement.dataset.ready = '1';
 }
 boot().catch((e) => { console.error(e); document.body.insertAdjacentHTML('beforeend', `<pre style="padding:16px">${String(e.stack || e)}</pre>`); });

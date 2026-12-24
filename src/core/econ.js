@@ -47,11 +47,23 @@ export function roomBase(s, roomId) {
   return t;
 }
 export function achCount(s) { return Object.keys(s.ach).length; }
+export const guestCount = (s) => Object.keys(s.guests).length;
+export const isRegular = (s, id) => (s.guests[id] || 0) >= CFG.guestRegular;
+/** Points du carnet : 1 par client rencontré, 1 de plus par habitué. */
+export function guestPoints(s) { let n = 0; for (const id in s.guests) n += s.guests[id] >= CFG.guestRegular ? 2 : 1; return n; }
+/** Note un pourboire dans le carnet. Renvoie 'new', 'regular' ou null ; 1 miel à chaque étape. */
+export function meetGuest(s, id) {
+  if (!id) return null;
+  const n = (s.guests[id] || 0) + 1; if (n > CFG.guestRegular) return null;
+  s.guests[id] = n; const step = n === 1 ? 'new' : n === CFG.guestRegular ? 'regular' : null;
+  if (step) s.honey += 1;
+  return step;
+}
 export function rushActive(s, now) { return s.rushUntil > now; }
 
 /** Multiplicateur global permanent (sans le boost temporaire). */
 export function permMult(s) {
-  let m = (1 + CFG.starBonus * s.stars) * (1 + CFG.achBonus * achCount(s));
+  let m = (1 + CFG.starBonus * s.stars) * (1 + CFG.achBonus * achCount(s)) * (1 + CFG.guestBonus * guestPoints(s));
   if (s.perm.goldenWhisk) m *= CFG.goldenWhiskMult;
   if (s.perm.starter) m *= CFG.starterMult;
   return m;

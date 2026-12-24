@@ -7,8 +7,16 @@
   <title>Honeycrumb</title>
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    #boot { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #ffe8c4; transition: opacity .3s; }
+    #boot.out { opacity: 0; pointer-events: none; }
+    #boot img { width: 132px; height: 132px; }
+    #boot div { width: 160px; height: 12px; border-radius: 9px; border: 2px solid #6b4423; background: #fffdf8; overflow: hidden; }
+    #boot i { display: block; height: 100%; width: 4%; background: #f5b642; transition: width .15s; }
+  </style>
 </head>
 <body>
+  <div id="boot"><img src="./icon-192.png" alt="" /><div><i></i></div></div>
   <div id="app">
     <header id="hud"></header>
     <section id="scene-wrap"><canvas id="scene"></canvas><div id="scene-overlay"></div></section>

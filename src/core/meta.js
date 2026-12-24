@@ -1,6 +1,6 @@
 // Objectifs guidés, missions quotidiennes, connexion quotidienne, succès.
 import { GOALS, DAILY_POOL, DAILY_REWARD, DAILY_ALL_HONEY, LOGIN_REWARDS, ACHIEVEMENTS, EQUIPMENT, endlessGoal } from '../data/content.js';
-import { totalIncome, addCoins, level, hasRoom, staffLevel, achCount } from './econ.js';
+import { totalIncome, addCoins, level, hasRoom, staffLevel, achCount, guestCount } from './econ.js';
 import { STAFF } from '../data/content.js';
 
 export function dateKey(now = Date.now()) {
@@ -18,6 +18,7 @@ function seededPick(seed, arr, n) {
 export function getStat(s, name) {
   if (name === 'lifeEarned') return s.lifeEarned;
   if (name === 'stars') return s.stars;
+  if (name === 'guests') return guestCount(s);
   return s.stats[name] || 0;
 }
 
@@ -38,6 +39,7 @@ export function goalProgress(s, g) {
     case 'life': return s.lifeEarned;
     case 'stars': return s.stars;
     case 'ach': return achCount(s);
+    case 'guests': return guestCount(s);
     default: return 0;
   }
 }

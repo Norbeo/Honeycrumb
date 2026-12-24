@@ -3,7 +3,7 @@ import { newState, migrate } from './core/state.js';
 import * as E from './core/econ.js';
 import * as M from './core/meta.js';
 import { CFG, ROOMS, ROOM_BY_ID, PRODUCT_BY_ID, SHOP_ITEMS } from './data/content.js';
-import { loadRaw, saveRaw, wipe } from './services/storage.js';
+import { loadRaw, saveRaw, loadBackup, saveBackup, wipe } from './services/storage.js';
 import { showRewarded, adsAvailable } from './services/ads.js';
 import * as iap from './services/iap.js';
 
@@ -15,7 +15,9 @@ export class Game {
 
   async init() {
     const raw = await loadRaw();
-    let parsed = null; try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
+    const read = (r) => { try { const o = r ? JSON.parse(r) : null; return o && typeof o === 'object' ? o : null; } catch { return null; } };
+    let parsed = read(raw);
+    if (parsed) saveBackup(raw); else parsed = read(await loadBackup());
     const now = this.now();
     this.s = migrate(parsed, now);
     this.fresh = !parsed;
@@ -79,7 +81,10 @@ export class Game {
     if (ok) { this.emit('room', { id }); this.save(); } else this.emit('deny');
     return ok;
   }
-  tip(roomId, amount) { E.addCoins(this.s, amount); this.s.stats.taps++; this.emit('tip', { amount }); }
+  tip(roomId, amount, guest) {
+    E.addCoins(this.s, amount); this.s.stats.taps++; this.emit('tip', { amount });
+    const step = E.meetGuest(this.s, guest); if (step) this.emit('guest', { id: guest, step });
+  }
   goldenAmount() { return E.goldenReward(this.s, this.now()); }
   claimGolden(mult) { const a = this.goldenAmount() * mult; E.addCoins(this.s, a); this.s.stats.goldenTaps++; this.emit('reward', { coins: a }); return a; }
   claimGoal() { const r = M.claimGoal(this.s, this.now()); if (r) this.emit('reward', { ...r.got, goal: true }); return r; }

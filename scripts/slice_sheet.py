@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 
 ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('--names', required=True); ap.add_argument('--rows', type=int, default=1)
-ap.add_argument('--height', type=int, default=256); ap.add_argument('--out', default='public/assets')
+ap.add_argument('--height', type=int, default=256); ap.add_argument('--out', default='art-cut')
 ap.add_argument('--near', type=float, default=60); ap.add_argument('--far', type=float, default=150)
 ap.add_argument('--merge', type=int, default=44); ap.add_argument('--glass', default='', help='objets en verre ou lumineux : vraie transparence'); ap.add_argument('--teal', default='', help='sujets avec du bleu-vert proche du fond : seul le fond relié au bord est retiré'); ap.add_argument('--seams', action='store_true', help='une rangée de sujets qui se frôlent : coupe entre voisins par le chemin le plus vide'); ap.add_argument('--square', action='store_true')
 a = ap.parse_args()

@@ -3,7 +3,7 @@ const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', '
 export function fmt(n) {
   if (!Number.isFinite(n)) return '∞';
   if (n < 0) return '-' + fmt(-n);
-  if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1) : String(Math.floor(n));
+  if (n < 1000) return n < 9.95 && n % 1 !== 0 ? n.toFixed(1) : String(Math.floor(n + 1e-9 + (n < 10 ? 0.05 : 0)));
   let e = Math.min(Math.floor(Math.log10(n) / 3), SUF.length - 1);
   let v = n / Math.pow(1000, e);
   if (v >= 999.5 && e < SUF.length - 1) { e++; v = n / Math.pow(1000, e); } // évite "1000K"

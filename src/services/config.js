@@ -8,6 +8,6 @@ export const CONFIG = {
   admobTesting: !env.VITE_ADMOB_REWARDED_ANDROID,
   revenuecatAndroid: env.VITE_REVENUECAT_ANDROID_KEY || '',
   revenuecatIos: env.VITE_REVENUECAT_IOS_KEY || '',
-  privacyUrl: env.VITE_PRIVACY_URL || 'https://norbeo.github.io/honeycrumb/privacy.html',
+  privacyUrl: env.VITE_PRIVACY_URL || 'https://norbeo.github.io/Honeycrumb/privacy.html',
   version: __APP_VERSION__,
 };

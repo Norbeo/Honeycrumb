@@ -21,6 +21,8 @@ export const CFG = {
   goldenWhiskMult: 2,
   starterMult: 1.25,
   vipDailyHoney: 5,
+  guestBonus: 0.01,       // carnet des clients : +1 % par client rencontré, +1 % de plus quand il devient habitué
+  guestRegular: 10,       // pourboires reçus d'un même client pour en faire un habitué
 };
 
 // Paliers de niveau : x2 à chaque palier atteint.
@@ -106,17 +108,21 @@ export const SHOP_ITEMS = [
   { id: 'vip_monthly', kind: 'sub' },
 ];
 
+// Carnet des clients : les 7 derniers, en tenue de fête, ne viennent que dans la salle des fêtes.
+export const GUESTS = Array.from({ length: 43 }, (_, i) => ({ id: `cust_${String(i + 1).padStart(2, '0')}`, room: i >= 36 ? 'hall' : null }));
+
 // Objectifs guidés (suite linéaire, sert aussi de tutoriel).
 export const GOALS = [
   { id: 'g01', type: 'taps', target: 5, reward: { coinsSec: 30, min: 20 } },
   { id: 'g02', type: 'level', product: 'roll', target: 10, reward: { coinsSec: 60, min: 30 } },
   { id: 'g03', type: 'level', product: 'croissant', target: 1, reward: { coinsSec: 60, min: 60 } },
   { id: 'g04', type: 'level', product: 'roll', target: 25, reward: { honey: 3 } },
-  { id: 'g05', type: 'equip', target: 1, reward: { coinsSec: 120, min: 100 } },
-  { id: 'g06', type: 'staff', target: 1, reward: { coinsSec: 120, min: 100 } },
-  { id: 'g07', type: 'level', product: 'swirl', target: 1, reward: { coinsSec: 180, min: 200 } },
   { id: 'g08', type: 'income', target: 100, reward: { honey: 3 } },
+  { id: 'g07', type: 'level', product: 'swirl', target: 1, reward: { coinsSec: 180, min: 200 } },
+  { id: 'g25', type: 'guests', target: 10, reward: { honey: 3 } },
+  { id: 'g06', type: 'staff', target: 1, reward: { coinsSec: 120, min: 100 } },
   { id: 'g09', type: 'room', target: 2, reward: { honey: 10 } },
+  { id: 'g05', type: 'equip', target: 1, reward: { coinsSec: 120, min: 100 } },
   { id: 'g10', type: 'golden', target: 1, reward: { honey: 3 } },
   { id: 'g11', type: 'served', target: 200, reward: { coinsSec: 300, min: 500 } },
   { id: 'g12', type: 'level', product: 'cupcake', target: 10, reward: { honey: 4 } },
@@ -172,6 +178,7 @@ export const ACH_GROUPS = [
   { id: 'golden', stat: 'goldenTaps', tiers: [1, 10, 50, 200], honey: 4 },
   { id: 'staff', stat: 'staffUps', tiers: [5, 30, 100], honey: 4 },
   { id: 'equip', stat: 'equipBought', tiers: [4, 10, 16], honey: 4 },
+  { id: 'guests', stat: 'guests', tiers: [10, 25, 43], honey: 4 },
   { id: 'days', stat: 'daysPlayed', tiers: [3, 7, 30], honey: 5 },
 ];
 export const ACHIEVEMENTS = [];

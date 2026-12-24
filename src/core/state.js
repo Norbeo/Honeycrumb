@@ -19,6 +19,7 @@ export function newState(now = Date.now()) {
     daily: { key: '', missions: [], allClaimed: false },
     login: { lastKey: '', streak: 0, claimedKey: '' },
     ach: {},
+    guests: {}, // carnet : nombre de pourboires par client (plafonné au palier « habitué »)
     offlinePending: null, // gains hors ligne pas encore récupérés (survit à la fermeture de l'appli)
     settings: { sound: true, music: true, haptics: true, lang: 'auto', buy: 1 },
     grants: {}, // identifiants d'achats déjà crédités (anti double-crédit)
@@ -40,6 +41,9 @@ export function migrate(raw, now = Date.now()) {
   s.products = { ...(raw.products || {}) };
   if (!s.products.roll) s.products.roll = 1;
   s.rooms = { counter: true, ...(raw.rooms || {}) };
+  for (const k of ['equip', 'staff', 'ach', 'grants', 'guests']) s[k] = s[k] && typeof s[k] === 'object' ? { ...s[k] } : {};
+  for (const k of Object.keys(s.products)) if (!Number.isFinite(s.products[k])) delete s.products[k];
+  if (!s.products.roll) s.products.roll = 1;
   s.v = SAVE_VERSION;
   return s;
 }

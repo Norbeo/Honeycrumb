@@ -10,6 +10,7 @@ const SHOTS = [
   { id: 'tea', c: ['#ffd0dd', '#ff9db8'], fr: 'Un salon de thé tout doux', en: 'A lovely tea parlor' },
   { id: 'terrace', c: ['#c4ecff', '#7cc8f0'], fr: 'Une terrasse au soleil', en: 'A sunny garden terrace' },
   { id: 'team', c: ['#d2f2cf', '#8fd19a'], fr: 'Recrute une équipe adorable', en: 'Hire an adorable team' },
+  { id: 'guests', c: ['#ffe9a8', '#f5b84a'], fr: 'Rencontre 43 clients uniques', en: 'Meet 43 unique guests' },
   { id: 'hall', c: ['#e4d3ff', '#b596ee'], fr: 'Et une salle des fêtes !', en: 'And a grand party hall!' },
 ];
 const b = await chromium.launch();
@@ -17,10 +18,11 @@ for (const lang of ['fr', 'en']) {
   mkdirSync(`store/screens/${lang}`, { recursive: true });
   const ctx = await b.newContext({ viewport: { width: 390, height: 640 }, deviceScaleFactor: 2.4, isMobile: true, hasTouch: true, locale: lang === 'fr' ? 'fr-FR' : 'en-US' }); const p = await ctx.newPage();
   await p.clock.install({ time: new Date('2026-05-14T13:00:00') }); await p.clock.resume(); await p.goto('http://127.0.0.1:4189/'); await p.waitForSelector('html[data-ready="1"]'); await p.waitForTimeout(1500);
-  await p.evaluate(() => { const s = window.__game.s; s.goalIdx = 26; s.coins = 2.48e9; s.honey = 85; s.stars = 12; ['tea', 'terrace', 'hall'].forEach((r) => (s.rooms[r] = true)); for (const r of ['counter', 'tea', 'terrace', 'hall']) for (let i = 0; i < 4; i++) s.equip[`${r}.${i}`] = true; ['pip', 'maple', 'tobi', 'lila', 'gus', 'mina', 'rosa', 'theo', 'juno', 'auguste', 'celeste', 'bram'].forEach((x, i) => (s.staff[x] = 2 + (i % 4))); ['roll', 'croissant', 'swirl', 'cupcake', 'macaron', 'scone', 'tart', 'eclair', 'waffle', 'layer', 'wedding', 'dream'].forEach((x, i) => (s.products[x] = 58 - i * 3)); });
+  await p.evaluate(() => { const s = window.__game.s; s.goalIdx = 26; for (let i = 1; i <= 43; i++) if (i % 9 !== 5) s.guests['cust_' + String(i).padStart(2, '0')] = i % 3 ? (i * 7) % 9 + 1 : 10; s.login.claimedKey = '2026-05-14'; s.coins = 2.48e9; s.honey = 85; s.stars = 12; ['tea', 'terrace', 'hall'].forEach((r) => (s.rooms[r] = true)); for (const r of ['counter', 'tea', 'terrace', 'hall']) for (let i = 0; i < 4; i++) s.equip[`${r}.${i}`] = true; ['pip', 'maple', 'tobi', 'lila', 'gus', 'mina', 'rosa', 'theo', 'juno', 'auguste', 'celeste', 'bram'].forEach((x, i) => (s.staff[x] = 2 + (i % 4))); ['roll', 'croissant', 'swirl', 'cupcake', 'macaron', 'scone', 'tart', 'eclair', 'waffle', 'layer', 'wedding', 'dream'].forEach((x, i) => (s.products[x] = 58 - i * 3)); });
   const raw = {}; const tab = (x) => p.click(`[data-testid="nav-${x}"]`);
   for (const s of SHOTS) {
     if (['menu', 'team'].includes(s.id)) { await p.setViewportSize({ width: 390, height: 640 }); } 
+    if (s.id === 'guests') { await tab('goals'); await p.click('[data-testid="seg-guests"]'); await p.waitForTimeout(6000); raw[s.id] = (await p.screenshot()).toString('base64'); await tab('menu'); continue; }
     await p.click(`[data-testid="room-${s.id === 'menu' ? 'counter' : s.id === 'team' ? 'tea' : s.id}"]`);
     if (s.id === 'team') { await tab('upgrades'); await p.click('[data-testid="seg-staff"]').catch(() => p.evaluate(() => document.querySelectorAll('.seg button')[1].click())); } else await tab('menu');
     if (s.id === 'menu') await p.evaluate(() => { const el = document.querySelector('#panel') || document.scrollingElement; el.scrollTop = 130; });

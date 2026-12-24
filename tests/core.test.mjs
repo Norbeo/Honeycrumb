@@ -111,3 +111,24 @@ test('progression vers la prochaine étoile entre 0 et 1', () => {
   s.lifeEarned = CFG.starDivisor * 0.5; assert.equal(E.starProgress(s), 0.5);
   s.lifeEarned = CFG.starDivisor * 1000; assert.ok(E.starProgress(s) < 0.01);
 });
+
+test('carnet des clients : rencontre, habitué, bonus et conservation à la rénovation', async () => {
+  const { newState, migrate } = await import('../src/core/state.js'); const Ec = await import('../src/core/econ.js'); const { CFG: C, GUESTS } = await import('../src/data/content.js');
+  const s = newState(0); const base = Ec.permMult(s);
+  assert.equal(Ec.meetGuest(s, 'cust_01'), 'new'); assert.equal(s.honey, 1);
+  assert.ok(Math.abs(Ec.permMult(s) / base - 1.01) < 1e-9);
+  for (let i = 2; i < C.guestRegular; i++) assert.equal(Ec.meetGuest(s, 'cust_01'), null);
+  assert.equal(Ec.meetGuest(s, 'cust_01'), 'regular'); assert.equal(Ec.meetGuest(s, 'cust_01'), null);
+  assert.equal(Ec.guestPoints(s), 2); assert.equal(Ec.meetGuest(s, null), null);
+  s.lifeEarned = 1e12; assert.ok(Ec.renovate(s) > 0); assert.equal(Ec.guestCount(s), 1);
+  assert.equal(GUESTS.length, 43); assert.equal(GUESTS.filter((g) => g.room === 'hall').length, 7);
+  const old = JSON.parse(JSON.stringify(newState(0))); delete old.guests; assert.deepEqual(migrate(old).guests, {});
+});
+test('textes : chaque clé anglaise existe en français, et inversement', async () => {
+  const { readFileSync } = await import('node:fs'); const src = readFileSync(new URL('../src/i18n/index.js', import.meta.url), 'utf8');
+  const keys = (n) => new Set([...src.split(`const ${n} = {`)[1].split('\n};')[0].matchAll(/'([\w.]+)':/g)].map((m) => m[1]));
+  const en = keys('EN'), fr = keys('FR'); assert.deepEqual([...en].filter((k) => !fr.has(k)), []); assert.deepEqual([...fr].filter((k) => !en.has(k)), []); assert.ok(en.size > 200);
+});
+test('affichage : pas de saut « 10.0 » puis « 10 »', async () => {
+  const { fmt: f } = await import('../src/core/format.js'); assert.equal(f(9.3), '9.3'); assert.equal(f(9.97), '10'); assert.equal(f(10.4), '10'); assert.equal(f(999.9), '999'); assert.equal(f(0), '0');
+});

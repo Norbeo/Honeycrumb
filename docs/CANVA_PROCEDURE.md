@@ -11,3 +11,5 @@ Quota (« cooling down ») : ne rien relancer, compteur +1, reprogrammer dans 60
 File terminée : ne plus reprogrammer. Intégrer mobilier (furn_*, table_*), icônes ui_*, icône Android et écran de démarrage (P17), remplacer les emojis, npm test, npm run deploy, npm run e2e, captures, push, vérifier GitHub Actions, bilan à l'utilisateur avec capture et images à refaire.
 
 Icône d'appli : `python3 scripts/app_icons.py` régénère icônes Android, écran de démarrage, favicon et icône Play Store depuis P17 (page 4 du design d'export, 1254×1254).
+
+Depuis la version 0.3 : les découpes PNG vont dans `art-cut/` ; lancer ensuite `python3 scripts/to_webp.py` (WebP du jeu dans `public/assets/`). Nouveau client : l'ajouter aussi à `GUESTS` (src/data/content.js) et son nom `guest.cust_NN` dans src/i18n (EN et FR).

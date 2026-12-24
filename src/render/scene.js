@@ -1,7 +1,7 @@
 // Scène Canvas : salle, clients chibi, employés, particules. Purement visuelle (l'argent est géré par core/econ).
 // Chaque élément a un dessin de secours vectoriel ; si une illustration existe dans assets (ex. cust_01), elle la remplace.
 import { img } from './assets.js';
-import { ROOM_BY_ID, PRODUCT_BY_ID, STAFF } from '../data/content.js';
+import { ROOM_BY_ID, PRODUCT_BY_ID, STAFF, GUESTS } from '../data/content.js';
 import * as E from '../core/econ.js';
 import { fmt } from '../core/format.js';
 import { OUT, rr, ell } from './draw.js';
@@ -63,7 +63,6 @@ const BG = {
   terrace: { floor: 0.596, sky: true }, // en plein air : c'est toute la scène qui change avec l'heure
 };
 const CUST_H = { cust_02: 49, cust_09: 49, cust_21: 50, cust_32: 52, cust_35: 48, cust_41: 66, cust_43: 61 }; // enfants plus petits, haut-de-forme et couronne en plus (58 par défaut)
-const CUST_IDS = Array.from({ length: 60 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
 
 function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
   const im = spriteId && img(spriteId);
@@ -101,7 +100,7 @@ export class Scene {
     this.seats = this.tables.flatMap((tb) => [{ x: tb.x - 13, y: tb.y + 8, taken: false }, { x: tb.x + 13, y: tb.y + 8, taken: false }]);
   }
   setRoom(id) {
-    this.room = id; this.customers = []; this.parts = []; this.layoutSeats();
+    this.room = id; this.custBag = null; this.customers = []; this.parts = []; this.layoutSeats();
     this.spawnAcc = 1; // un premier client rapidement
   }
   spawnGolden() {
@@ -114,7 +113,7 @@ export class Scene {
     const rate = Math.min(1.2, E.arrivalRate(s, this.room)); this.visRate = rate;
     const queue = this.customers.filter((c) => ['enter', 'queue', 'order'].includes(c.state)).length;
     this.spawnAcc += dt * rate;
-    if (this.spawnAcc >= 1 && queue < 4 && this.customers.length < 9) { this.spawnAcc -= 1; this.spawn(); }
+    if (this.spawnAcc >= 1 && queue < 4 && this.customers.length < 9) { this.spawnAcc -= 1; this.spawn(s); }
     else if (this.spawnAcc > 2) this.spawnAcc = 2;
     // file d'attente
     const waiting = this.customers.filter((c) => ['enter', 'queue', 'order'].includes(c.state)).sort((a, b) => a.order - b.order);
@@ -129,10 +128,10 @@ export class Scene {
     for (const p of this.parts) { p.life -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; if (p.type === 'heart') p.vy -= 0 ; }
     this.parts = this.parts.filter((p) => p.life > 0);
   }
-  spawn() {
+  spawn(s) {
     const look = { hair: Math.floor(rand(0, 8)), hairColor: pick(HAIRS), skin: pick(SKINS), outfit: pick(OUTFITS), phase: rand(0, 6), speed: rand(5, 8), happy: Math.random() < 0.6 };
-    const have = CUST_IDS.filter((id) => img(id));
-    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length < 4 && Math.random() < 0.7 ? null : this.nextCustomer(have), tipped: false, order: this.order++, prod: this.pickProduct() });
+    const have = GUESTS.filter((g) => (!g.room || g.room === this.room) && img(g.id)).map((g) => g.id);
+    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length < 4 && Math.random() < 0.7 ? null : this.nextCustomer(have), tipped: false, order: this.order++, prod: this.pickProduct(s) });
   }
   /** Sac mélangé : tous les clients défilent avant qu'un visage ne revienne, et jamais deux identiques à l'écran. */
   nextCustomer(have) {
@@ -142,7 +141,8 @@ export class Scene {
     const i = this.custBag.findIndex((id) => !here.has(id));
     return this.custBag.splice(i < 0 ? 0 : i, 1)[0];
   }
-  pickProduct() { const ids = ROOM_BY_ID[this.room].products; return ids[Math.floor(Math.random() * ids.length)]; }
+  /** Un client ne commande que ce qui est déjà à la carte. */
+  pickProduct(s) { const all = ROOM_BY_ID[this.room].products; const open = all.filter((id) => E.level(s, id) > 0); const ids = open.length ? open : all.slice(0, 1); return ids[Math.floor(Math.random() * ids.length)]; }
   freeSeat() { const f = this.seats.filter((s) => !s.taken); return f.length ? pick(f) : null; }
   stepCustomer(c, dt, s, now) {
     const sp = 62 * dt;
@@ -189,7 +189,7 @@ export class Scene {
     const tip = E.tipValue(s, this.room, now);
     this.parts.push({ type: 'text', text: '+' + fmt(tip), x: best.x, y: best.y - 68, vy: -26, life: 1, max: 1, color: '#d6457a' });
     for (let i = 0; i < 3; i++) this.parts.push({ type: 'heart', x: best.x + rand(-8, 8), y: best.y - 60, vx: rand(-14, 14), vy: rand(-34, -18), life: 0.8, max: 0.8 });
-    this.cb.onTip(this.room, tip);
+    this.cb.onTip(this.room, tip, best.sprite);
     return 'tip';
   }
   burst(kind = 'confetti') {
@@ -224,6 +224,7 @@ export class Scene {
     for (const cu of list) {
       drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t, CUST_H[cu.sprite]);
       if (cu.state === 'order') this.drawBubble(c, cu);
+      else if (cu.sprite && !cu.tipped && s.goalIdx > 0 && !s.guests[cu.sprite] && img('ui_star')) { const sy = cu.y - (CUST_H[cu.sprite] || 58) - 11 + Math.sin(this.t * 4 + cu.id) * 1.5; c.drawImage(img('ui_star'), cu.x - 6, sy, 12, 12); } // nouveau visage pour le carnet
     }
     const para = this.room === 'terrace' && s.equip['terrace.1'] && img('equip_terrace_1');
     if (para) for (const tb of this.tables) { const h = 72, w = (para.width / para.height) * h; c.drawImage(para, tb.x - w / 2, tb.y + 6 - h, w, h); }
@@ -261,7 +262,7 @@ export class Scene {
   /** Main animée au-dessus d'un client tant que le joueur n'a pas découvert les pourboires. */
   drawHint(c, s, list) {
     if (s.stats.taps >= 3 || s.goalIdx > 0) return;
-    const cu = list.find((x) => !x.tipped && x.state !== 'leave' && x.x > 40); if (!cu) return;
+    const cu = [...list].sort((a, b) => a.order - b.order).find((x) => !x.tipped && x.state !== 'leave' && x.x > 100); if (!cu) return; // toujours le premier de la file
     const y = cu.y + 12 + Math.abs(Math.sin(this.t * 4)) * 6;
     c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(cu.x, cu.y - 18, 20 + ((this.t * 14) % 10), 0, Math.PI * 2); c.stroke();
     // Flèche de miel qui pointe vers le client à toucher
@@ -298,7 +299,7 @@ export class Scene {
   tintWindow(c, meta) {
     const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8); if (!night && !dusk) return;
     const ky = this.wallH / meta.floor; const [fx, fy, fw, fh] = meta.win; const x = fx * W, y = fy * ky, w = fw * W, h = fh * ky;
-    c.save(); if (night) c.globalCompositeOperation = 'multiply'; c.fillStyle = night ? '#5663a8' : 'rgba(255,176,130,.55)'; const arch = (ax, ay, aw, ah, k) => { const r = aw / 2; c.beginPath(); c.moveTo(ax, ay + ah); c.lineTo(ax, ay + r * k); c.ellipse(ax + r, ay + r * k, r, r * k, 0, Math.PI, 0); c.lineTo(ax + aw, ay + ah); c.closePath(); c.fill(); };
+    c.save(); c.globalCompositeOperation = night ? 'multiply' : 'color'; c.fillStyle = night ? '#5663a8' : 'rgba(255,140,90,.8)'; const arch = (ax, ay, aw, ah, k) => { const r = aw / 2; c.beginPath(); c.moveTo(ax, ay + ah); c.lineTo(ax, ay + r * k); c.ellipse(ax + r, ay + r * k, r, r * k, 0, Math.PI, 0); c.lineTo(ax + aw, ay + ah); c.closePath(); c.fill(); };
     if (meta.arch) arch(x, y, w, h, meta.arch); else { rr(c, x, y, w, h, 3); c.fill(); }
     if (meta.door) { const [dx, dy, dw, dh] = meta.door; arch(dx * W, dy * ky, dw * W, dh * ky, 0.8); }
     c.restore();

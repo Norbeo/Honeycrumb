@@ -5,7 +5,7 @@ import * as E from '../core/econ.js';
 import * as M from '../core/meta.js';
 import {
   ROOMS, ROOM_BY_ID, PRODUCT_BY_ID, EQUIPMENT, STAFF, STAFF_MAX, STAFF_BONUS, MILESTONES, HERITAGE, CFG,
-  GOALS, ACH_GROUPS, ACHIEVEMENTS, LOGIN_REWARDS, DAILY_REWARD, SHOP_ITEMS,
+  GOALS, GUESTS, ACH_GROUPS, ACHIEVEMENTS, LOGIN_REWARDS, DAILY_REWARD, SHOP_ITEMS,
 } from '../data/content.js';
 import { iconHTML } from '../render/assets.js';
 
@@ -18,6 +18,9 @@ import { showPrivacyOptions, consentInfo } from '../services/consent.js';
 import { setSoundEnabled, setMusicEnabled, sfx } from '../audio.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
+// N'écrit dans la page que si la valeur a changé : évite de recréer textes et icônes plusieurs fois par seconde.
+const txt = (el, v) => { v = String(v); if (el._v !== v) { el._v = v; el.textContent = v; } };
+const put = (el, v) => { if (el._v !== v) { el._v = v; el.innerHTML = v; } };
 const BUY_MODES = [1, 10, 100, 'max'];
 const NAV = [
   { id: 'menu', ico: 'nav_menu', emo: '🥐', key: 'nav.menu' },
@@ -70,20 +73,20 @@ export function createUI(game, scene) {
       </div>`;
     $('#h-honey').onclick = () => setTab('shop');
     $('#h-set').onclick = openSettings;
-    $('#scene-overlay').innerHTML = `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>${iconHTML('ui_vip', '👑')} VIP</div><div class="room-name" id="roomname"></div>`;
+    put($('#scene-overlay'), `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>${iconHTML('ui_vip', '👑')} VIP</div><div class="room-name" id="roomname"></div>`);
     $('#boost').onclick = async () => { await game.rushByAd(); };
   }
   function updateHud() {
     const now = game.now(); const st = s();
-    $('#h-coins').textContent = fmt(st.coins);
-    $('#h-ips').textContent = `${fmt(E.totalIncome(st, now))}${t('hud.perSec')}`;
-    $('#h-honey-n').textContent = fmt(st.honey);
-    $('#h-stars-n').textContent = fmt(st.stars);
+    txt($('#h-coins'), fmt(st.coins));
+    txt($('#h-ips'), `${fmt(E.totalIncome(st, now))}${t('hud.perSec')}`);
+    txt($('#h-honey-n'), fmt(st.honey));
+    txt($('#h-stars-n'), fmt(st.stars));
     const left = Math.max(0, (st.rushUntil - now) / 1000);
     const b = $('#boost'); b.classList.toggle('active', left > 0);
-    b.innerHTML = left > 0 ? `${iconHTML('ui_rush', '⚡')} x2 ${fmtTime(left)}` : `▶ ${t('hud.boost')}`;
+    put(b, left > 0 ? `${iconHTML('ui_rush', '⚡')} ${fmtTime(left)}` : `${iconHTML('ui_rush', '⚡')} x2 <i class="play"></i>`); b.setAttribute('aria-label', t('hud.boost'));
     $('#vip').hidden = !st.vip;
-    $('#roomname').textContent = t('room.' + game.room);
+    txt($('#roomname'), t('room.' + game.room));
   }
 
   // =============== Objectif ===============
@@ -99,7 +102,7 @@ export function createUI(game, scene) {
       $('#goal-claim').onclick = () => game.claimGoal();
     }
     $('#goal .bar i').style.width = `${Math.max(2, (prog / g.target) * 100)}%`;
-    if (!ready) { const rw = M.grantPreview(st, g.reward, game.now()); $('#goal-claim').innerHTML = rewardLine(rw.honey ? { honey: rw.honey } : { coins: rw.coins }); }
+    if (!ready) { const rw = M.grantPreview(st, g.reward, game.now()); put($('#goal-claim'), rewardLine(rw.honey ? { honey: rw.honey } : { coins: rw.coins })); }
   }
   function goalText(g) {
     return t(g.type === 'golden' && g.target > 1 ? 'goal.goldenN' : 'goal.' + g.type, { n: fmt(g.target), product: g.product ? t('product.' + g.product) : '', room: g.room ? t('room.' + g.room) : '' });
@@ -107,7 +110,7 @@ export function createUI(game, scene) {
 
   // =============== Salles ===============
   function buildRooms() {
-    $('#rooms').innerHTML = ROOMS.map((r) => `<button class="room-tab" data-room="${r.id}" data-testid="room-${r.id}"><span class="rt-ico">${iconHTML('room_' + r.id, r.emoji)}</span><span>${t('room.short.' + r.id)}</span><small class="rt-sub"></small><i class="badge" hidden></i></button>`).join('');
+    put($('#rooms'), ROOMS.map((r) => `<button class="room-tab" data-room="${r.id}" data-testid="room-${r.id}"><span class="rt-ico">${iconHTML('room_' + r.id, r.emoji)}</span><span>${t('room.short.' + r.id)}</span><small class="rt-sub"></small><i class="badge" hidden></i></button>`).join(''));
     $('#rooms').onclick = (e) => {
       const b = e.target.closest('.room-tab'); if (!b) return; const id = b.dataset.room; const r = ROOM_BY_ID[id];
       if (E.hasRoom(s(), id)) return setRoom(id);
@@ -132,7 +135,7 @@ export function createUI(game, scene) {
 
   // =============== Navigation ===============
   function buildNav() {
-    $('#nav').innerHTML = NAV.map((n) => `<button class="nav-btn" data-tab="${n.id}" data-testid="nav-${n.id}">${iconHTML(n.ico, n.emo)}<span>${t(n.key)}</span><i class="badge" hidden></i></button>`).join('');
+    put($('#nav'), NAV.map((n) => `<button class="nav-btn" data-tab="${n.id}" data-testid="nav-${n.id}">${iconHTML(n.ico, n.emo)}<span>${t(n.key)}</span><i class="badge" hidden></i></button>`).join(''));
     $('#nav').onclick = (e) => { const b = e.target.closest('.nav-btn'); if (b) { sfx('tap'); setTab(b.dataset.tab); } };
   }
   function setTab(tab) { ui.tab = tab; ui.panel = null; renderPanel(); }
@@ -173,7 +176,7 @@ export function createUI(game, scene) {
   // --- Menu (recettes de la salle courante) ---
   function buildMenu(el) {
     const room = ROOM_BY_ID[game.room];
-    el.innerHTML = `<div class="mult"><span>${t('menu.income')}: <b id="m-inc">0</b>${t('hud.perSec')}</span><button class="btn small" id="m-mode" data-testid="buy-mode"></button></div>` +
+    el.innerHTML = `<div class="mult"><span>${t('menu.income')} <b id="m-inc">0</b>${t('hud.perSec')}</span><button class="btn small" id="m-mode" data-testid="buy-mode"></button></div>` +
       room.products.map((id) => `<div class="card" data-id="${id}" data-testid="prod-${id}"><div class="pic">${iconHTML('product_' + id, PRODUCT_BY_ID[id].emoji)}</div>
         <div class="body"><div class="name"><span>${t('product.' + id)}</span><em class="lv"></em></div><div class="sub"></div><div class="bar"><i></i></div></div>
         <button class="btn" data-testid="buy-${id}"><span class="bl"></span><small class="cost"></small></button></div>`).join('');
@@ -182,17 +185,17 @@ export function createUI(game, scene) {
     return {
       update() {
         const st = s(); const now = game.now(); const mode = st.settings.buy;
-        $('#m-inc', el).textContent = fmt(E.roomIncome(st, game.room, now));
-        $('#m-mode', el).textContent = `${t('menu.buy')} ${mode === 'max' ? t('menu.max') : 'x' + mode}`;
+        txt($('#m-inc', el), fmt(E.roomIncome(st, game.room, now)));
+        txt($('#m-mode', el), `${t('menu.buy')} ${mode === 'max' ? t('menu.max') : 'x' + mode}`);
         el.querySelectorAll('.card').forEach((c) => {
           const id = c.dataset.id; const p = PRODUCT_BY_ID[id]; const lv = E.level(st, id); const pv = E.previewBuy(st, id, mode);
           const per = p.income * E.milestoneMult(lv || 1) * E.roomMult(st, game.room) * E.globalMult(st, now);
           c.classList.toggle('locked', lv === 0);
-          $('.lv', c).textContent = lv ? t('menu.level', { n: lv }) : '';
-          $('.sub', c).textContent = lv ? `${fmt(per * lv)}${t('hud.perSec')}${E.nextMilestone(lv) ? `  •  ${t('menu.nextShort', { n: E.nextMilestone(lv) })}` : ''}` : t('menu.each', { n: fmt(per) });
+          txt($('.lv', c), lv ? t('menu.level', { n: lv }) : '');
+          txt($('.sub', c), lv ? `${fmt(per * lv)}${t('hud.perSec')}${E.nextMilestone(lv) ? `  •  ${t('menu.nextShort', { n: E.nextMilestone(lv) })}` : ''}` : t('menu.each', { n: fmt(per) }));
           const prevM = [...MILESTONES].reverse().find((m) => lv >= m) || 0; const nextM = E.nextMilestone(lv);
           $('.bar i', c).style.width = nextM ? `${Math.max(2, ((lv - prevM) / (nextM - prevM)) * 100)}%` : '100%';
-          const b = $('.btn', c); b.disabled = !pv.ok; $('.bl', c).textContent = lv ? `+${fmt(pv.n)}` : t('menu.new'); $('.cost', c).innerHTML = `${iconHTML('ui_coin', '🪙')} ${fmt(pv.cost)}`;
+          const b = $('.btn', c); b.disabled = !pv.ok; txt($('.bl', c), lv ? `+${fmt(pv.n)}` : t('menu.new')); put($('.cost', c), `${iconHTML('ui_coin', '🪙')} ${fmt(pv.cost)}`);
           const g = M.currentGoal(st); b.classList.toggle('pulse', pv.ok && st.goalIdx < 4 && st.stars === 0 && g.type === 'level' && g.product === id && lv < g.target);
         });
       },
@@ -220,12 +223,12 @@ export function createUI(game, scene) {
           const b = $('.btn', c);
           if (seg === 'equip') {
             const owned = !!st.equip[c.dataset.id]; const e = EQUIPMENT.find((x) => x.id === c.dataset.id);
-            b.disabled = owned || st.coins < e.cost; $('.bl', c).textContent = owned ? '✓' : t('menu.buy'); $('.cost', c).innerHTML = owned ? t('equip.owned') : `${iconHTML('ui_coin', '🪙')} ${fmt(e.cost)}`;
+            b.disabled = owned || st.coins < e.cost; txt($('.bl', c), owned ? '✓' : t('menu.buy')); put($('.cost', c), owned ? t('equip.owned') : `${iconHTML('ui_coin', '🪙')} ${fmt(e.cost)}`);
             c.classList.toggle('locked', false);
           } else {
             const lv = E.staffLevel(st, c.dataset.id); const max = lv >= STAFF_MAX; const cost = E.staffCost(st, c.dataset.id);
-            $('.sub', c).textContent = t('staff.bonus', { n: lv }); $('.bar i', c).style.width = `${Math.max(2, (lv / STAFF_MAX) * 100)}%`;
-            b.disabled = max || st.coins < cost; $('.bl', c).textContent = max ? t('staff.max') : (lv ? t('staff.train') : t('staff.hire')); $('.cost', c).innerHTML = max ? '' : `${iconHTML('ui_coin', '🪙')} ${fmt(cost)}`;
+            txt($('.sub', c), t('staff.bonus', { n: lv })); $('.bar i', c).style.width = `${Math.max(2, (lv / STAFF_MAX) * 100)}%`;
+            b.disabled = max || st.coins < cost; txt($('.bl', c), max ? t('staff.max') : (lv ? t('staff.train') : t('staff.hire'))); put($('.cost', c), max ? '' : `${iconHTML('ui_coin', '🪙')} ${fmt(cost)}`);
           }
         });
       },
@@ -235,11 +238,14 @@ export function createUI(game, scene) {
   // --- Objectifs : missions du jour + trophées ---
   function buildGoals(el) {
     const seg = ui.seg.goals;
-    const head = `<div class="seg"><button data-seg="daily" class="${seg === 'daily' ? 'cur' : ''}" data-testid="seg-daily">${t('tab.daily')}</button><button data-seg="trophies" class="${seg === 'trophies' ? 'cur' : ''}" data-testid="seg-trophies">${t('tab.trophies')}</button></div>`;
+    const head = `<div class="seg"><button data-seg="daily" class="${seg === 'daily' ? 'cur' : ''}" data-testid="seg-daily">${t('tab.daily')}</button><button data-seg="trophies" class="${seg === 'trophies' ? 'cur' : ''}" data-testid="seg-trophies">${t('tab.trophies')}</button><button data-seg="guests" class="${seg === 'guests' ? 'cur' : ''}" data-testid="seg-guests">${t('tab.guests')}</button></div>`;
     let body = '';
     if (seg === 'daily') {
       body = `<div id="login"></div><div class="sec"><span>${t('daily.title')}</span><span class="muted">${t('daily.resets')}</span></div>` +
-        s().daily.missions.map((m, i) => `<div class="card" data-i="${i}" data-testid="mission-${i}"><div class="pic">🎯</div><div class="body"><div class="name"></div><div class="sub"></div><div class="bar"><i></i></div></div><button class="btn honey"></button></div>`).join('') + `<div class="muted center" id="allbonus"></div>`;
+        s().daily.missions.map((m, i) => `<div class="card" data-i="${i}" data-testid="mission-${i}"><div class="pic">${iconHTML('nav_goals', '🎯')}</div><div class="body"><div class="name"></div><div class="sub"></div><div class="bar"><i></i></div></div><button class="btn honey"></button></div>`).join('') + `<div class="muted center" id="allbonus"></div>`;
+    } else if (seg === 'guests') {
+      body = `<div class="sec"><span id="gb-n"></span><span class="muted" id="gb-b"></span></div><p class="muted" style="margin:0 2px 6px">${t('guest.help', { n: CFG.guestRegular })}</p><div class="guests">` +
+        GUESTS.map((g) => `<div class="guest" data-gid="${g.id}" data-testid="guest-${g.id}"><div class="gp">${iconHTML(g.id, '🙂')}</div><span class="gn"></span><small class="gs"></small></div>`).join('') + '</div>';
     } else {
       body = `<div class="sec"><span>${t('ach.count', { n: E.achCount(s()) + '/' + ACHIEVEMENTS.length })}</span><span class="muted">${t('ach.bonus')}</span></div>` +
         ACH_GROUPS.map((g) => `<div class="card" data-g="${g.id}"><div class="pic">${iconHTML('ui_trophy', '🏆')}</div><div class="body"><div class="name"><span>${t('ach.' + g.id)}</span><em></em></div><div class="sub"></div><div class="bar"><i></i></div></div></div>`).join('');
@@ -255,26 +261,33 @@ export function createUI(game, scene) {
           const sig = `${lg.canClaim}-${lg.nextDay}`;
           if (box.dataset.sig !== sig) {
             box.dataset.sig = sig;
-            box.innerHTML = `<div class="sec"><span>${t('login.title')}</span><span class="muted">${lg.canClaim ? '' : t('login.come')}</span></div><div class="days">${LOGIN_REWARDS.map((r, i) => `<div class="day ${i + 1 === lg.nextDay && lg.canClaim ? 'cur' : ''} ${(i + 1 < lg.nextDay) || (!lg.canClaim && i + 1 <= ((lg.streak - 1) % 7) + 1) ? 'done' : ''}">${t('login.day', { n: i + 1 })}<br>${r.honey ? '🍯' + r.honey : '🪙'}</div>`).join('')}</div>${lg.canClaim ? `<button class="btn honey pulse" style="width:100%" id="login-claim" data-testid="login-claim">${t('login.claim')}</button>` : ''}`;
+            box.innerHTML = `<div class="sec"><span>${t('login.title')}</span><span class="muted">${lg.canClaim ? '' : t('login.come')}</span></div><div class="days">${LOGIN_REWARDS.map((r, i) => `<div class="day ${i + 1 === lg.nextDay && lg.canClaim ? 'cur' : ''} ${(i + 1 < lg.nextDay) || (!lg.canClaim && i + 1 <= ((lg.streak - 1) % 7) + 1) ? 'done' : ''}">${t('login.day', { n: i + 1 })}<br>${r.honey ? `${iconHTML('ui_honey', '🍯')}${r.honey}` : iconHTML('ui_coin', '🪙')}</div>`).join('')}</div>${lg.canClaim ? `<button class="btn honey pulse wide" id="login-claim" data-testid="login-claim">${t('login.claim')}</button>` : ''}`;
             const lb = $('#login-claim', el); if (lb) lb.onclick = () => { game.claimLogin(); };
           }
           el.querySelectorAll('[data-i]').forEach((c) => {
             const m = st.daily.missions[Number(c.dataset.i)]; const pr = Math.min(m.target, M.missionProgress(st, m)); const ready = M.missionReady(st, m);
             const isCoins = m.stat === 'lifeEarned';
-            $('.name', c).textContent = t('dm.' + m.id, { n: fmt(m.target) });
-            $('.sub', c).textContent = `${fmt(Math.floor(pr))} / ${fmt(m.target)}${isCoins ? '' : ''}`;
+            txt($('.name', c), t('dm.' + m.id, { n: fmt(m.target) }));
+            txt($('.sub', c), `${fmt(Math.floor(pr))} / ${fmt(m.target)}${isCoins ? '' : ''}`);
             $('.bar i', c).style.width = `${Math.max(2, (pr / m.target) * 100)}%`;
             const b = $('.btn', c); b.disabled = !ready; b.innerHTML = m.claimed ? '✓' : (ready ? t('daily.claim') : rewardLine({ honey: DAILY_REWARD.honey }));
             if (ready) b.classList.add('pulse'); else b.classList.remove('pulse');
           });
-          $('#allbonus', el).textContent = st.daily.allClaimed ? t('daily.all', { n: 5 }) : '';
+          txt($('#allbonus', el), st.daily.allClaimed ? t('daily.all', { n: 5 }) : '');
+        } else if (seg === 'guests') {
+          txt($('#gb-n', el), t('guest.count', { n: `${E.guestCount(st)}/${GUESTS.length}` })); txt($('#gb-b', el), t('guest.bonus', { n: E.guestPoints(st) }));
+          el.querySelectorAll('[data-gid]').forEach((c) => {
+            const g = GUESTS.find((x) => x.id === c.dataset.gid); const n = st.guests[g.id] || 0; const reg = E.isRegular(st, g.id);
+            c.classList.toggle('unmet', !n); c.classList.toggle('regular', reg);
+            txt($('.gn', c), n ? t('guest.' + g.id) : (g.room ? t('room.short.' + g.room) : '?')); txt($('.gs', c), reg ? t('guest.reg') : n ? `${n}/${CFG.guestRegular}` : '');
+          });
         } else {
           el.querySelectorAll('[data-g]').forEach((c) => {
             const g = ACH_GROUPS.find((x) => x.id === c.dataset.g); const tiers = ACHIEVEMENTS.filter((a) => a.group === g.id);
             const done = tiers.filter((a) => st.ach[a.id]).length; const next = tiers.find((a) => !st.ach[a.id]);
-            $('em', c).textContent = `${done}/${tiers.length}`;
-            if (next) { const pr = Math.min(next.target, M.achProgress(st, next)); $('.sub', c).textContent = `${t('achd.' + g.id, { n: fmt(next.target) })}  (${fmt(Math.floor(pr))})`; $('.bar i', c).style.width = `${Math.max(2, (pr / next.target) * 100)}%`; }
-            else { $('.sub', c).textContent = '✓'; $('.bar i', c).style.width = '100%'; }
+            txt($('em', c), `${done}/${tiers.length}`);
+            if (next) { const pr = Math.min(next.target, M.achProgress(st, next)); txt($('.sub', c), `${t('achd.' + g.id, { n: fmt(next.target) })}  (${fmt(Math.floor(pr))})`); $('.bar i', c).style.width = `${Math.max(2, (pr / next.target) * 100)}%`; }
+            else { txt($('.sub', c), '✓'); $('.bar i', c).style.width = '100%'; }
           });
         }
       },
@@ -299,9 +312,9 @@ export function createUI(game, scene) {
       update() {
         const st = s(); const gain = E.starsOnReset(st);
         $('#r-bar', el).style.width = `${Math.max(2, E.starProgress(st) * 100)}%`;
-        $('#r-gain', el).textContent = fmt(gain); $('#r-have', el).textContent = fmt(st.stars);
-        $('#r-bonus', el).textContent = `x${fmt(1 + CFG.starBonus * st.stars)}`; $('#r-after', el).textContent = `x${fmt(1 + CFG.starBonus * (st.stars + gain))}`;
-        $('#r-go', el).disabled = gain < 1; $('#r-hint', el).textContent = gain < 1 ? t('reno.need') : '';
+        txt($('#r-gain', el), fmt(gain)); txt($('#r-have', el), fmt(st.stars));
+        txt($('#r-bonus', el), `x${fmt(1 + CFG.starBonus * st.stars)}`); txt($('#r-after', el), `x${fmt(1 + CFG.starBonus * (st.stars + gain))}`);
+        $('#r-go', el).disabled = gain < 1; txt($('#r-hint', el), gain < 1 ? t('reno.need') : '');
         el.querySelectorAll('[data-h]').forEach((c) => { const h = HERITAGE.find((x) => x.id === c.dataset.h); const on = st.stars >= h.stars; c.querySelector('.hk').innerHTML = on ? CHECK : LOCK; c.classList.toggle('locked', !on); });
       },
     };
@@ -335,13 +348,13 @@ export function createUI(game, scene) {
     return {
       update() {
         const st = s();
-        $('#warp-sub', el).textContent = `+${fmt(E.warpCoins(st, game.now()))}`;
+        txt($('#warp-sub', el), `+${fmt(E.warpCoins(st, game.now()))}`);
         el.querySelectorAll('[data-buy]').forEach((b) => {
-          const id = b.dataset.buy; const price = priceOf(id) || '…';
+          const id = b.dataset.buy; const price = priceOf(id) || (isNative ? t('shop.soon') : t('shop.test'));
           const owned = (id === 'starter' && st.perm.starter) || (id === 'golden_whisk' && st.perm.goldenWhisk) || (id.startsWith('vip') && st.vip);
           const label = id.startsWith('vip') ? $('small', b) : $('.cost', b);
           if (id.startsWith('vip')) { label.textContent = st.vip ? t('shop.vipActive') : price; b.disabled = st.vip; }
-          else { $('.bl', b).textContent = owned ? '✓' : price; if (label) label.textContent = owned ? t('shop.owned') : ''; b.disabled = owned; }
+          else { txt($('.bl', b), owned ? '✓' : price); if (label) label.textContent = owned ? t('shop.owned') : ''; b.disabled = owned; }
         });
       },
     };
@@ -385,7 +398,7 @@ export function createUI(game, scene) {
     const canAd = !st.vip;
     const res = await modal({
       title: t('offline.title'), dismiss: false,
-      html: `<p>${t('offline.body', { time: fmtTime(o.seconds) })}</p>${o.capped ? `<p class="muted">${t('offline.capped', { cap: fmtTime(o.cap) })}</p>` : ''}<div class="big-reward">${iconHTML('ui_coin', '🪙')} +${fmt(total)}</div>${st.vip ? `<p class="muted">👑 ${t('offline.vip')}</p>` : ''}`,
+      html: `<p>${t('offline.body', { time: fmtTime(o.seconds) })}</p>${o.capped ? `<p class="muted">${t('offline.capped', { cap: fmtTime(o.cap) })}</p>` : ''}<div class="big-reward">${iconHTML('ui_coin', '🪙')} +${fmt(total)}</div>${st.vip ? `<p class="muted">${iconHTML('ui_vip', '👑')} ${t('offline.vip')}</p>` : ''}`,
       actions: [
         ...(canAd ? [{ label: `▶ ${t('offline.double')} (+${fmt(o.gain * 2)})`, cls: 'honey', id: 'offline-double', value: 'ad', onClick: async () => { const ok = await game.watchAd(); if (!ok) return 'keep'; } }] : []),
         { label: t('offline.collect'), id: 'offline-collect', value: 'x1' },
@@ -405,7 +418,7 @@ export function createUI(game, scene) {
   async function showLogin() {
     const lg = M.loginState(s(), game.now()); if (!lg.canClaim) return;
     const rw = M.grantPreview(s(), LOGIN_REWARDS[lg.nextDay - 1], game.now());
-    const res = await modal({ title: `${iconHTML('ui_gift', '🎁')} ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().vip ? '<p class="muted">👑 +5 🍯</p>' : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
+    const res = await modal({ title: `${iconHTML('ui_gift', '🎁')} ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().vip ? `<p class="muted">${iconHTML('ui_vip', '👑')} +5 ${iconHTML('ui_honey', '🍯')}</p>` : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
     if (res === 'ok') game.claimLogin();
   }
 

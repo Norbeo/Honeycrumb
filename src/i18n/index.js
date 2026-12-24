@@ -1,10 +1,11 @@
 // Traductions EN / FR. Pour ajouter une langue : copier le bloc EN et traduire.
 const EN = {
+  'tab.guests': "Guests", 'guest.new': "New guest: {name}! +1% income", 'guest.regular': "{name} is now a regular! +1% income", 'guest.count': "Guest book: {n}", 'guest.bonus': "+{n}% income", 'guest.help': "Tap customers to meet them (a star marks new faces). {n} tips make a regular.", 'guest.reg': "Regular", 'goal.guests': "Meet {n} different guests", 'ach.guests': "Guest Book", 'achd.guests': "Meet {n} different guests", 'shop.soon': "Soon", 'shop.test': "Test", 'guest.cust_01': "Granny Rose", 'guest.cust_02': "Leo", 'guest.cust_03': "Mr. Martin", 'guest.cust_04': "Candy", 'guest.cust_05': "Grandpa Jules", 'guest.cust_06': "Malik", 'guest.cust_07': "Naya", 'guest.cust_08': "Pablo", 'guest.cust_09': "Lily", 'guest.cust_10': "Officer Max", 'guest.cust_11': "Nurse Emma", 'guest.cust_12': "Bob", 'guest.cust_13': "Lady Violet", 'guest.cust_14': "Amina", 'guest.cust_15': "Gaston", 'guest.cust_16': "Ginger", 'guest.cust_17': "Nils", 'guest.cust_18': "Master Li", 'guest.cust_19': "Sacha", 'guest.cust_20': "Queenie", 'guest.cust_21': "Tom", 'guest.cust_22': "Azure", 'guest.cust_23': "Fireman Rémi", 'guest.cust_24': "Daisy", 'guest.cust_25': "Dr. Paul", 'guest.cust_26': "Agatha", 'guest.cust_27': "Enzo", 'guest.cust_28': "Dr. Spark", 'guest.cust_29': "Hugo", 'guest.cust_30': "Daddy Marc", 'guest.cust_31': "Priya", 'guest.cust_32': "Foxy", 'guest.cust_33': "Mrs. Lavender", 'guest.cust_34': "Kofi", 'guest.cust_35': "Super Tim", 'guest.cust_36': "Clara", 'guest.cust_37': "Scarlett", 'guest.cust_38': "Lord Silver", 'guest.cust_39': "Sakura", 'guest.cust_40': "Angus", 'guest.cust_41': "Presto", 'guest.cust_42': "Giselle", 'guest.cust_43': "Lady Sapphire",
   'goal.goldenN': 'Serve {n} golden guests', 'goal.endless': 'Goal {n}', 'menu.nextShort': 'x2 at Lv {n}', 'menu.milestone': '{product}: income x2!', 'set.music': 'Music', 'reno.next': 'Next star', 
   'nav.menu': 'Menu', 'nav.upgrades': 'Upgrades', 'nav.goals': 'Goals', 'nav.reno': 'Renovate', 'nav.shop': 'Shop',
   'tab.equip': 'Equipment', 'tab.team': 'Team', 'tab.daily': 'Daily', 'tab.trophies': 'Trophies',
   'hud.perSec': '/s', 'hud.rush': 'Sugar Rush', 'hud.boost': 'Boost x2',
-  'menu.income': 'Room income', 'menu.buy': 'Buy', 'menu.max': 'MAX', 'menu.level': 'Lv {n}', 'menu.next': 'Next x2 at Lv {n}', 'menu.maxed': 'All bonuses unlocked',
+  'menu.income': 'Room income:', 'menu.buy': 'Buy', 'menu.max': 'MAX', 'menu.level': 'Lv {n}', 'menu.next': 'Next x2 at Lv {n}', 'menu.maxed': 'All bonuses unlocked',
   'menu.new': 'Unlock', 'menu.each': '{n}/s each level',
   'room.counter': 'Front Counter', 'room.tea': 'Tea Parlor', 'room.terrace': 'Garden Terrace', 'room.hall': 'Celebration Hall',
   'room.short.counter': 'Counter', 'room.short.tea': 'Tea', 'room.short.terrace': 'Terrace', 'room.short.hall': 'Hall',
@@ -39,7 +40,7 @@ const EN = {
   'ach.unlocked': 'Trophy unlocked: {name}', 'ach.bonus': '+1% income per trophy', 'ach.count': '{n} trophies',
   'reno.title': 'Renovation', 'reno.sub': 'Close for a makeover and reopen with sweet stars: each star gives +20% income, forever.',
   'reno.gain': 'Stars you would earn', 'reno.have': 'Stars owned', 'reno.bonus': 'Current bonus', 'reno.after': 'Bonus after', 'reno.go': 'Renovate now',
-  'reno.need': 'Keep baking: you need more total earnings for the next star.', 'reno.keeps': 'Kept: stars, honey, trophies, purchases. Reset: coins, recipes, equipment, team, rooms.',
+  'reno.need': 'Keep baking: you need more total earnings for the next star.', 'reno.keeps': 'Kept: stars, honey, trophies, guest book, purchases. Reset: coins, recipes, equipment, team, rooms.',
   'reno.confirm': 'Renovate and gain {n} stars?', 'reno.done': 'Renovation complete! +{n} stars',
   'her.title': 'Heritage perks', 'her.offline1': '+1 h offline cap', 'her.head': 'Start each run with 2,000 coins', 'her.tips': 'Tips are doubled', 'her.cheap': 'Recipes cost 10% less', 'her.offline2': '+25% offline efficiency',
   'shop.title': 'Shop', 'shop.vip': 'Honeycrumb VIP', 'shop.vipDesc': 'Offline earnings x2 automatically, no video needed, +5 honey every day.', 'shop.vipActive': 'VIP active',
@@ -61,11 +62,12 @@ const EN = {
 };
 
 const FR = {
+  'tab.guests': "Clients", 'guest.new': "Nouveau client : {name} ! +1 % de revenus", 'guest.regular': "{name} : client habitué ! +1 % de revenus", 'guest.count': "Carnet : {n}", 'guest.bonus': "+{n} % de revenus", 'guest.help': "Touche les clients pour faire connaissance (une étoile signale un nouveau visage). Au bout de {n} pourboires, ils deviennent des habitués.", 'guest.reg': "Habitué", 'goal.guests': "Rencontre {n} clients différents", 'ach.guests': "Carnet d’adresses", 'achd.guests': "Rencontre {n} clients différents", 'shop.soon': "Bientôt", 'shop.test': "Test", 'guest.cust_01': "Mamie Rose", 'guest.cust_02': "Léo", 'guest.cust_03': "M. Martin", 'guest.cust_04': "Candy", 'guest.cust_05': "Papi Jules", 'guest.cust_06': "Malik", 'guest.cust_07': "Naya", 'guest.cust_08': "Pablo", 'guest.cust_09': "Lily", 'guest.cust_10': "Agent Max", 'guest.cust_11': "Emma", 'guest.cust_12': "Bob", 'guest.cust_13': "Lady Violette", 'guest.cust_14': "Amina", 'guest.cust_15': "Gaston", 'guest.cust_16': "Ginette", 'guest.cust_17': "Nils", 'guest.cust_18': "Maître Li", 'guest.cust_19': "Sacha", 'guest.cust_20': "Awa", 'guest.cust_21': "Tom", 'guest.cust_22': "Azur", 'guest.cust_23': "Rémi", 'guest.cust_24': "Marguerite", 'guest.cust_25': "Dr Paul", 'guest.cust_26': "Agathe", 'guest.cust_27': "Enzo", 'guest.cust_28': "Étincelle", 'guest.cust_29': "Hugo", 'guest.cust_30': "Papa Marc", 'guest.cust_31': "Priya", 'guest.cust_32': "Foxy", 'guest.cust_33': "Mme Lavande", 'guest.cust_34': "Kofi", 'guest.cust_35': "Super Tim", 'guest.cust_36': "Clara", 'guest.cust_37': "Scarlett", 'guest.cust_38': "Lord Argent", 'guest.cust_39': "Sakura", 'guest.cust_40': "Angus", 'guest.cust_41': "Presto", 'guest.cust_42': "Giselle", 'guest.cust_43': "Lady Saphir",
   'goal.goldenN': 'Sers {n} clients dorés', 'goal.endless': 'Objectif {n}', 'menu.nextShort': 'x2 au niv {n}', 'menu.milestone': '{product} : revenus x2 !', 'set.music': 'Musique', 'reno.next': 'Prochaine étoile', 
-  'nav.menu': 'Menu', 'nav.upgrades': 'Améliorations', 'nav.goals': 'Objectifs', 'nav.reno': 'Rénover', 'nav.shop': 'Boutique',
+  'nav.menu': 'Menu', 'nav.upgrades': 'Améliorer', 'nav.goals': 'Objectifs', 'nav.reno': 'Rénover', 'nav.shop': 'Boutique',
   'tab.equip': 'Équipement', 'tab.team': 'Équipe', 'tab.daily': 'Du jour', 'tab.trophies': 'Trophées',
   'hud.perSec': '/s', 'hud.rush': 'Coup de sucre', 'hud.boost': 'Boost x2',
-  'menu.income': 'Revenus de la salle', 'menu.buy': 'Acheter', 'menu.max': 'MAX', 'menu.level': 'Niv {n}', 'menu.next': 'Prochain x2 au niv {n}', 'menu.maxed': 'Tous les bonus débloqués',
+  'menu.income': 'Revenus de la salle :', 'menu.buy': 'Acheter', 'menu.max': 'MAX', 'menu.level': 'Niv {n}', 'menu.next': 'Prochain x2 au niv {n}', 'menu.maxed': 'Tous les bonus débloqués',
   'menu.new': 'Débloquer', 'menu.each': '{n}/s par niveau',
   'room.counter': 'Comptoir', 'room.tea': 'Salon de thé', 'room.terrace': 'Terrasse jardin', 'room.hall': 'Salle des fêtes',
   'room.short.counter': 'Comptoir', 'room.short.tea': 'Salon', 'room.short.terrace': 'Terrasse', 'room.short.hall': 'Fêtes',
@@ -100,7 +102,7 @@ const FR = {
   'ach.unlocked': 'Trophée débloqué : {name}', 'ach.bonus': '+1 % de revenus par trophée', 'ach.count': '{n} trophées',
   'reno.title': 'Rénovation', 'reno.sub': 'Ferme pour travaux et rouvre avec des étoiles sucrées : chaque étoile donne +20 % de revenus, pour toujours.',
   'reno.gain': 'Étoiles gagnées', 'reno.have': 'Étoiles possédées', 'reno.bonus': 'Bonus actuel', 'reno.after': 'Bonus après', 'reno.go': 'Rénover maintenant',
-  'reno.need': 'Continue : il faut gagner davantage pour obtenir la prochaine étoile.', 'reno.keeps': 'Conservé : étoiles, miel, trophées, achats. Remis à zéro : pièces, recettes, équipement, équipe, salles.',
+  'reno.need': 'Continue : il faut gagner davantage pour obtenir la prochaine étoile.', 'reno.keeps': 'Conservé : étoiles, miel, trophées, carnet des clients, achats. Remis à zéro : pièces, recettes, équipement, équipe, salles.',
   'reno.confirm': 'Rénover et gagner {n} étoiles ?', 'reno.done': 'Rénovation terminée ! +{n} étoiles',
   'her.title': 'Héritage', 'her.offline1': '+1 h de stockage hors ligne', 'her.head': 'Démarre chaque partie avec 2 000 pièces', 'her.tips': 'Pourboires doublés', 'her.cheap': 'Recettes 10 % moins chères', 'her.offline2': '+25 % d’efficacité hors ligne',
   'shop.title': 'Boutique', 'shop.vip': 'Honeycrumb VIP', 'shop.vipDesc': 'Gains hors ligne x2 automatiquement, sans vidéo, +5 miel par jour.', 'shop.vipActive': 'VIP actif',

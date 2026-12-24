@@ -86,6 +86,13 @@ try {
   }
   const tapsAfter = await G(page, () => window.__game.s.stats.taps);
   check('toucher un client donne un pourboire', tapsAfter > tapsBefore, `${tapsBefore} -> ${tapsAfter}`);
+  const met = await G(page, () => Object.keys(window.__game.s.guests).length);
+  await page.click('[data-testid="nav-goals"]'); await page.click('[data-testid="seg-guests"]'); await page.waitForTimeout(400);
+  const shown = await page.locator('.guest:not(.unmet)').count();
+  check('le carnet des clients se remplit (43 cases)', met > 0 && shown === met && await page.locator('.guest').count() === 43, `rencontrés=${met}`);
+  await shot(page, '17-guests');
+  const badOrder = await G(page, () => window.__scene.customers.filter((c) => !window.__game.s.products[c.prod]).length);
+  check('les clients ne commandent que des recettes débloquées', badOrder === 0, `erreurs=${badOrder}`);
 
   // ---------- 6. Pub récompensée simulée + boost ----------
   await page.click('[data-testid="boost"]');
@@ -177,6 +184,14 @@ try {
   await page.click('[data-testid="settings"]'); await page.click('[data-testid="set-reset"]'); await page.click('[data-testid="reset-confirm"]');
   await page.waitForTimeout(1200); await ready(page);
   check('réinitialiser la partie après confirmation', (await roll()) === 1);
+  await ctx.close();
+
+  // ---------- 10c. Sauvegarde illisible : la copie de secours prend le relais ----------
+  ({ ctx, page } = await newPage());
+  await page.goto(BASE); await ready(page); await G(page, () => { window.__game.s.stars = 7; window.__game.save(); }); await page.reload(); await ready(page);
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('broken')) { localStorage.setItem('honeycrumb.save.v1', '{"coins":12,'); sessionStorage.setItem('broken', '1'); } });
+  await page.reload(); await ready(page);
+  check('sauvegarde abîmée : partie récupérée depuis la copie de secours', await G(page, () => window.__game.s.stars) === 7);
   await ctx.close();
 
   // ---------- 11. Français ----------

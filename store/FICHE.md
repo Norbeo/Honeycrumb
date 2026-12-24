@@ -1,6 +1,6 @@
 # Fiche Play Store
 
-Images : `icon_512.png`, `feature_1024x500.png`, `screens/fr` et `screens/en` (6 captures 1080x1920 par langue).
+Images : `icon_512.png`, `feature_1024x500.png`, `screens/fr` et `screens/en` (7 captures 1080x1920 par langue).
 Régénérer : `python3 scripts/app_icons.py`, `python3 scripts/store_banner.py`, `npm run build && node scripts/store_shots.mjs`.
 
 ## Français
@@ -11,6 +11,7 @@ Régénérer : `python3 scripts/app_icons.py`, `python3 scripts/store_banner.py`
   - 4 salles à ouvrir : comptoir, salon de thé, terrasse jardin et salle des fêtes
   - 12 pâtisseries à améliorer
   - 12 employés attachants à recruter et à former
+  - 43 clients uniques à rencontrer et à réunir dans ton carnet
   - Un décor qui suit l'heure de la journée, du soleil de midi au ciel étoilé
   - La boulangerie travaille aussi pendant ton absence
   - Jouable hors ligne
@@ -24,6 +25,7 @@ Régénérer : `python3 scripts/app_icons.py`, `python3 scripts/store_banner.py`
   - 4 rooms to open: counter, tea parlor, garden terrace and party hall
   - 12 pastries to upgrade
   - 12 lovable staff members to hire and train
+  - 43 unique guests to meet and collect in your guest book
   - Scenery that follows the time of day, from midday sun to starry sky
   - Your bakery keeps working while you are away
   - Playable offline

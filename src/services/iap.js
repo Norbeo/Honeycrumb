@@ -21,8 +21,8 @@ export async function initIap() {
 }
 export const iapAvailable = () => ready;
 
-/** Prix localisés (chaîne du store). Web : "—". */
-export function priceOf(id) { return packages.get(id)?.product.priceString || (isNative ? '' : '—'); }
+/** Prix localisé (chaîne du store), vide si la boutique ne le connaît pas. */
+export function priceOf(id) { return packages.get(id)?.product.priceString || ''; }
 
 function readEntitlements(ci) {
   const a = ci?.entitlements?.active || {};

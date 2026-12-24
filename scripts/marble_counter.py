@@ -2,7 +2,7 @@
 """Fabrique furn_counter_marble.png : même comptoir que furn_counter.png, plateau orange changé en marbre blanc veiné."""
 import numpy as np, colorsys
 from PIL import Image, ImageDraw, ImageFilter
-im = Image.open('public/assets/furn_counter.png').convert('RGBA'); a = np.array(im).astype(float); H, W = a.shape[:2]
+im = Image.open('art-cut/furn_counter.png').convert('RGBA'); a = np.array(im).astype(float); H, W = a.shape[:2]
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 top = np.zeros((H, W), bool); top[:int(H * 0.245)] = True
 m = top & (r > 150) & (r - b > 60) & (a[..., 3] > 200)
@@ -15,5 +15,5 @@ for x in range(-20, W, 48):
     d.line(p, fill=int(rng.integers(90, 160)), width=int(rng.integers(2, 4)))
 veins = np.array(veins.filter(ImageFilter.GaussianBlur(1.2))).astype(float)[..., None] / 255
 white = white * (1 - veins * 0.55) + np.array([150, 152, 170]) * veins * 0.55
-a[..., :3] = np.where(m[..., None], white, a[..., :3]); Image.fromarray(a.astype(np.uint8), 'RGBA').save('public/assets/furn_counter_marble.png')
+a[..., :3] = np.where(m[..., None], white, a[..., :3]); Image.fromarray(a.astype(np.uint8), 'RGBA').save('art-cut/furn_counter_marble.png')
 print('furn_counter_marble.png', im.size, 'pixels changés', int(m.sum()))
