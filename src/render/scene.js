@@ -55,8 +55,10 @@ function chibi(c, x, y, o, t) {
   c.restore();
 }
 
-// Part de la hauteur de l'illustration où le mur rencontre le sol (mesurée sur chaque image).
-const BG_FLOOR = {};
+// Décors illustrés, mesurés sur chaque image (fractions) : floor = ligne mur/sol, win et door = vitres [x, y, largeur, hauteur], teintées selon l'heure.
+const BG = {
+  counter: { floor: 0.597, win: [0.284, 0.13, 0.137, 0.177], door: [0.032, 0.374, 0.082, 0.1] },
+};
 const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
 const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
 
@@ -188,7 +190,7 @@ export class Scene {
     c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
     c.clearRect(0, 0, W, this.H);
     const bg = img(`room_bg_${this.room}`);
-    if (bg) { const f = bg.height * (BG_FLOOR[this.room] ?? 0.58); c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); } else this.drawRoom(c, th);
+    if (bg) { const meta = BG[this.room] || { floor: 0.58 }; const f = bg.height * meta.floor; c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); if (meta.win) this.tintWindow(c, meta); } else this.drawRoom(c, th);
     drawEquip(c, s, this.room, 'wall', this.wallH, this.t);
     if (s.equip['hall.3'] && this.room === 'hall') drawCarpet(c, this.walkY);
     this.drawTables(c, s, th);
@@ -265,6 +267,15 @@ export class Scene {
       if (lace) { c.setLineDash([2, 2]); c.beginPath(); c.ellipse(tb.x, tb.y + 2, 10.5, 4.8, 0, 0, Math.PI * 2); c.strokeStyle = th.accent; c.lineWidth = 1; c.stroke(); c.setLineDash([]); }
       ell(c, tb.x, tb.y + 1, 4, 2.5, th.accent, true);
     }
+  }
+  /** Soir et nuit sur les vitres d'un décor illustré. */
+  tintWindow(c, meta) {
+    const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8); if (!night && !dusk) return;
+    const ky = this.wallH / meta.floor; const [fx, fy, fw, fh] = meta.win; const x = fx * W, y = fy * ky, w = fw * W, h = fh * ky;
+    c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = night ? '#5663a8' : '#ffc39a'; rr(c, x, y, w, h, 3); c.fill();
+    if (meta.door) { const [dx, dy, dw, dh] = meta.door; const r = (dw * W) / 2; c.beginPath(); c.moveTo(dx * W, (dy + dh) * ky); c.lineTo(dx * W, dy * ky + r * 0.8); c.ellipse((dx + dw / 2) * W, dy * ky + r * 0.8, r, r * 0.8, 0, Math.PI, 0); c.lineTo((dx + dw) * W, (dy + dh) * ky); c.closePath(); c.fill(); }
+    c.restore();
+    if (night) { ell(c, x + w * 0.78, y + h * 0.24, 4, 4, '#fff3b0'); for (const [a, b] of [[0.16, 0.2], [0.34, 0.36], [0.7, 0.72], [0.2, 0.78], [0.88, 0.62]]) ell(c, x + a * w, y + b * h, 0.9, 0.9, '#fff'); }
   }
   drawWindow(c, x, y, w, h, th) {
     const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8);

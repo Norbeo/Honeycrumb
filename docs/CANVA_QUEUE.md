@@ -18,7 +18,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | MAHemKTDq7g |
 | [x] | P11 | 16:9 | 2 --square ; ui_coin,ui_honey,ui_star,nav_menu,nav_upgrades,nav_goals,nav_reno,nav_shop | P11_icones_A.png | MAHemQGQWKY |
 | [x] | P12 | 4:3 | 3 --square ; ui_rush,ui_warp,ui_vip,ui_gift,ui_whisk,ui_crate,ui_trophy,ui_gear,room_counter,room_tea,room_terrace,room_hall | P12_icones_B.png | MAHemqs0n28 |
-| [ ] | P13 | 4:3 | décor room_bg_counter | P13_decor_comptoir.png | |
+| [x] | P13 | 4:3 | décor room_bg_counter | P13_decor_comptoir.png | MAHem0jIAUk |
 | [ ] | P14 | 4:3 | décor room_bg_tea | P14_decor_salon.png | |
 | [ ] | P15 | 4:3 | décor room_bg_terrace | P15_decor_terrasse.png | |
 | [ ] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | |
@@ -29,3 +29,4 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 - P10 : art-src/P10_mobilier.png + découpes furn_counter, furn_tea, furn_terrace, furn_hall, table_counter, table_tea, table_terrace, table_hall, furn_counter_marble
 - P11 : art-src/P11_icones_A.png + découpes ui_coin, ui_honey, ui_star, nav_menu, nav_upgrades, nav_goals, nav_reno, nav_shop
 - P12 : art-src/P12_icones_B.png + découpes ui_rush, ui_warp, ui_vip, ui_gift, ui_whisk, ui_crate, ui_trophy, ui_gear, room_counter, room_tea, room_terrace, room_hall
+- P13 : art-src/P13_decor_comptoir.png

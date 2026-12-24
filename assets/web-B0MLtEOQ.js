@@ -1,1 +1,0 @@
-import{s as e}from"./game-f1s3p8fd.js";var t=class extends e{async show(e){}async hide(e){}};export{t as SplashScreenWeb};
