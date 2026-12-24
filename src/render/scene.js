@@ -256,7 +256,8 @@ export class Scene {
     const lace = this.room === 'tea' && s.equip['tea.1'] && !img('equip_tea_1');
     const cloth = this.room === 'tea' && s.equip['tea.1'] && img('equip_tea_1');
     for (const tb of this.tables) {
-      if (cloth) { const h = 30, w = (cloth.width / cloth.height) * h; ell(c, tb.x, tb.y + 14, 14, 4, 'rgba(60,30,10,.15)'); c.drawImage(cloth, tb.x - w / 2, tb.y + 15 - h, w, h); continue; }
+      const top = cloth || img(`table_${this.room}`);
+      if (top) { const h = 30, w = (top.width / top.height) * h; ell(c, tb.x, tb.y + 14, 14, 4, 'rgba(60,30,10,.15)'); c.drawImage(top, tb.x - w / 2, tb.y + 15 - h, w, h); continue; }
       ell(c, tb.x, tb.y + 13, 15, 5, 'rgba(60,30,10,.15)');
       c.fillStyle = '#c28a55'; rr(c, tb.x - 2.5, tb.y + 2, 5, 12, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
       if (lace) { for (let i = -3; i <= 3; i++) ell(c, tb.x + i * 4.4, tb.y + 7.5 - Math.abs(i) * 0.9, 2.8, 3.4, '#fff', true); }
@@ -275,18 +276,26 @@ export class Scene {
   }
   drawCounter(c, s, th) {
     const wh = this.wallH; const x = 224, y = wh - 2, w = 128, h = 40;
+    const furn = (this.room === 'counter' && s.equip['counter.1'] && img('furn_counter_marble')) || img(`furn_${this.room}`);
+    if (furn) { // comptoir illustré : vitrine vide, on y pose les pâtisseries
+      const fw = 136, fh = 70, fx = 288 - fw / 2, fy = wh - 7; ell(c, 288, fy + fh, 64, 4, 'rgba(60,30,10,.18)'); c.drawImage(furn, fx, fy, fw, fh);
+      this.drawDisplay(c, s, 288, fy + fh * 0.53, 32, 25); return;
+    }
     c.fillStyle = '#e8b98a'; rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
     const marble = this.room === 'counter' && s.equip['counter.1'];
     c.fillStyle = marble ? '#f4f1ee' : th.accent; rr(c, x - 3, y - 4, w + 6, 10, 5); c.fill(); c.stroke();
     if (marble) { c.strokeStyle = 'rgba(120,120,140,.45)'; c.lineWidth = 1; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x + 6 + i * 21, y - 2); c.lineTo(x + 13 + i * 21, y + 4); c.stroke(); } }
     // vitrine
     c.fillStyle = 'rgba(255,255,255,.55)'; rr(c, x + 8, y + 10, w - 16, 24, 6); c.fill(); c.lineWidth = 1.2; c.stroke();
-    const ids = ROOM_BY_ID[this.room].products;
-    ids.forEach((id, i) => {
-      const lv = E.level(s, id); const px = x + 28 + i * 36; const py = y + 22 + Math.sin(this.t * 2 + i) * 0.8;
+    this.drawDisplay(c, s, x + 64, y + 22, 36, 22);
+  }
+  /** Les trois pâtisseries de la salle, centrées en (cx, cy) ; les recettes pas encore débloquées sont estompées. */
+  drawDisplay(c, s, cx, cy, gap, size) {
+    ROOM_BY_ID[this.room].products.forEach((id, i) => {
+      const lv = E.level(s, id); const px = cx + (i - 1) * gap; const py = cy + Math.sin(this.t * 2 + i) * 0.8;
       c.globalAlpha = lv > 0 ? 1 : 0.28;
       const im = img(`product_${id}`);
-      if (im) { const hh = 22, ww = (im.width / im.height) * hh; c.drawImage(im, px - ww / 2, py - hh / 2, ww, hh); }
+      if (im) { const k = Math.min(size / im.height, (gap - 3) / im.width), hh = im.height * k, ww = im.width * k; c.drawImage(im, px - ww / 2, py - hh / 2, ww, hh); }
       else { c.font = '17px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(PRODUCT_BY_ID[id].emoji, px, py); }
       c.globalAlpha = 1;
     });

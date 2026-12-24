@@ -32,6 +32,11 @@
     "equip_terrace_1": "equip_terrace_1.png",
     "equip_terrace_2": "equip_terrace_2.png",
     "equip_terrace_3": "equip_terrace_3.png",
+    "furn_counter": "furn_counter.png",
+    "furn_counter_marble": "furn_counter_marble.png",
+    "furn_hall": "furn_hall.png",
+    "furn_tea": "furn_tea.png",
+    "furn_terrace": "furn_terrace.png",
     "golden": "golden.png",
     "product_croissant": "product_croissant.png",
     "product_cupcake": "product_cupcake.png",
@@ -56,6 +61,10 @@
     "staff_pip": "staff_pip.png",
     "staff_rosa": "staff_rosa.png",
     "staff_theo": "staff_theo.png",
-    "staff_tobi": "staff_tobi.png"
+    "staff_tobi": "staff_tobi.png",
+    "table_counter": "table_counter.png",
+    "table_hall": "table_hall.png",
+    "table_tea": "table_tea.png",
+    "table_terrace": "table_terrace.png"
   }
 }

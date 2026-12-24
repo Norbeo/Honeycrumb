@@ -4,12 +4,12 @@ import { OUT, rr, ell } from './draw.js';
 
 // Emplacement de l'illustration (x = centre, y = bas, h = hauteur). layer : wall (fond), top (sur le comptoir).
 const SPOT = {
-  'counter.0': { layer: 'wall', x: 170, y: 10, h: 62 }, 'counter.1': { layer: 'top', x: 308, y: -3, h: 30 },
-  'counter.2': { layer: 'wall', x: 60, abs: 58, h: 42, repeat: 3, gap: 120 }, 'counter.3': { layer: 'top', x: 264, y: -3, h: 27 },
+  'counter.0': { layer: 'wall', x: 170, y: 10, h: 62 }, 'counter.1': { layer: 'top', x: 312, y: 3, h: 31 },
+  'counter.2': { layer: 'wall', x: 60, abs: 58, h: 42, repeat: 3, gap: 120 }, 'counter.3': { layer: 'top', x: 262, y: 3, h: 28 },
   'tea.0': { layer: 'wall', x: 288, abs: 76, h: 46 }, 'tea.1': { layer: 'wall', inScene: false },
   'tea.2': { layer: 'wall', x: 180, y: 10, h: 66 }, 'tea.3': { layer: 'wall', x: 66, y: 6, h: 54 },
   'terrace.0': { layer: 'wall', x: 123, abs: 101, h: 38, also: [[288, 66]] }, 'terrace.1': { layer: 'wall', inScene: false },
-  'terrace.2': { layer: 'top', x: 266, y: -3, h: 26 }, 'terrace.3': { layer: 'wall', x: 180, y: 14, h: 66 },
+  'terrace.2': { layer: 'top', x: 264, y: 3, h: 27 }, 'terrace.3': { layer: 'wall', x: 180, y: 14, h: 66 },
   'hall.0': { layer: 'wall', x: 206, abs: 84, h: 62 }, 'hall.1': { layer: 'wall', x: 123, abs: 112, h: 90 },
   'hall.2': { layer: 'wall', x: 180, y: 12, h: 68 }, 'hall.3': { layer: 'wall', x: 288, abs: 88, h: 62 },
 };

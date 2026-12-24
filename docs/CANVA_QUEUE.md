@@ -2,7 +2,7 @@
 
 Essai autonome : OK (23 déc. 2026, 15 h 13).
 
-Échecs d'affilée (quota) : 1. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
+Échecs d'affilée (quota) : 0. Page d'export : DAHejpYFEt0. Référence de style : MAHejuL8RgE.
 
 | | N° | Format | Découpe (--rows ; noms) | Fichier original | ID Canva |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P07 | 16:9 | 1 ; staff_rosa,staff_theo,staff_juno,staff_auguste,staff_celeste,staff_bram | P07_equipe_B.png | MAHelf2FoJ4 |
 | [x] | P08 | 16:9 | 2 ; equip_counter_0,equip_counter_1,equip_counter_2,equip_counter_3,equip_tea_0,equip_tea_1,equip_tea_2,equip_tea_3 | P08_equipements_A.png | MAHelvrRMUE |
 | [x] | P09 | 16:9 | 2 ; equip_terrace_0,equip_terrace_1,equip_terrace_2,equip_terrace_3,equip_hall_0,equip_hall_1,equip_hall_2,equip_hall_3 | P09_equipements_B.png | MAHelymVbsM |
-| [ ] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | |
+| [x] | P10 | 16:9 | 2 ; furn_counter,furn_tea,furn_terrace,furn_hall,table_counter,table_tea,table_terrace,table_hall | P10_mobilier.png | MAHemKTDq7g |
 | [ ] | P11 | 16:9 | 2 --square ; ui_coin,ui_honey,ui_star,nav_menu,nav_upgrades,nav_goals,nav_reno,nav_shop | P11_icones_A.png | |
 | [ ] | P12 | 4:3 | 3 --square ; ui_rush,ui_warp,ui_vip,ui_gift,ui_whisk,ui_crate,ui_trophy,ui_gear,room_counter,room_tea,room_terrace,room_hall | P12_icones_B.png | |
 | [ ] | P13 | 4:3 | décor room_bg_counter | P13_decor_comptoir.png | |
@@ -24,3 +24,6 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [ ] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | |
 | [ ] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | |
 | [ ] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | |
+
+## À déposer sur le PC (éteint depuis le 24 déc., 0 h 46)
+- P10 : art-src/P10_mobilier.png + découpes furn_counter, furn_tea, furn_terrace, furn_hall, table_counter, table_tea, table_terrace, table_hall, furn_counter_marble
