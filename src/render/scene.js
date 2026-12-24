@@ -62,8 +62,8 @@ const BG = {
   hall: { floor: 0.574, win: [0.279, 0.098, 0.116, 0.29], arch: 0.85 },
   terrace: { floor: 0.596, sky: true }, // en plein air : c'est toute la scène qui change avec l'heure
 };
-const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
-const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
+const CUST_H = { cust_02: 49, cust_09: 49, cust_21: 50 }; // enfants : plus petits que les adultes (58 par défaut)
+const CUST_IDS = Array.from({ length: 60 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
 
 function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
   const im = spriteId && img(spriteId);
@@ -131,8 +131,16 @@ export class Scene {
   }
   spawn() {
     const look = { hair: Math.floor(rand(0, 8)), hairColor: pick(HAIRS), skin: pick(SKINS), outfit: pick(OUTFITS), phase: rand(0, 6), speed: rand(5, 8), happy: Math.random() < 0.6 };
-    const have = CUST_IDS.filter((id) => img(id)); const recent = this.customers.map((x) => x.sprite); const fresh = have.filter((id) => !recent.includes(id));
-    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length < 4 && Math.random() < 0.7 ? null : pick(fresh.length ? fresh : have) || null, tipped: false, order: this.order++, prod: this.pickProduct() });
+    const have = CUST_IDS.filter((id) => img(id));
+    this.customers.push({ id: this.nextId++, x: this.doorX, y: this.walkY, tx: 200, ty: this.walkY, state: 'enter', timer: 0, look, sprite: have.length < 4 && Math.random() < 0.7 ? null : this.nextCustomer(have), tipped: false, order: this.order++, prod: this.pickProduct() });
+  }
+  /** Sac mélangé : tous les clients défilent avant qu'un visage ne revienne, et jamais deux identiques à l'écran. */
+  nextCustomer(have) {
+    if (!have.length) return null;
+    const here = new Set(this.customers.map((x) => x.sprite));
+    if (!this.custBag || !this.custBag.length) { this.custBag = have.slice(); for (let i = this.custBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.custBag[i], this.custBag[j]] = [this.custBag[j], this.custBag[i]]; } }
+    const i = this.custBag.findIndex((id) => !here.has(id));
+    return this.custBag.splice(i < 0 ? 0 : i, 1)[0];
   }
   pickProduct() { const ids = ROOM_BY_ID[this.room].products; return ids[Math.floor(Math.random() * ids.length)]; }
   freeSeat() { const f = this.seats.filter((s) => !s.taken); return f.length ? pick(f) : null; }

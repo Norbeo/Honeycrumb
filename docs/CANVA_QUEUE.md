@@ -24,15 +24,12 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | MAHenhjMB3E |
 | [x] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | MAHen_AuM_k |
 | [x] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | MAHeoPKGIcc |
+| [x] | P19 | 16:9 | 1 --merge 0 --teal cust_16,cust_20 ; cust_16,cust_17,cust_18,cust_19,cust_20,cust_21,cust_22 | P19_clients_C.png | MAHeowUtoYY |
+| [ ] | P20 | 16:9 | 1 --merge 4 ; cust_23,cust_24,cust_25,cust_26,cust_27,cust_28,cust_29 | P20_clients_D.png | |
+| [ ] | P21 | 16:9 | 1 --merge 4 ; cust_30,cust_31,cust_32,cust_33,cust_34,cust_35,cust_36 | P21_clients_E.png | |
+| [ ] | P22 | 16:9 | 1 --merge 4 ; cust_37,cust_38,cust_39,cust_40,cust_41,cust_42,cust_43 | P22_clients_F.png | |
 
-## À déposer sur le PC (éteint depuis le 24 déc., 0 h 46)
-- P10 : art-src/P10_mobilier.png + découpes furn_counter, furn_tea, furn_terrace, furn_hall, table_counter, table_tea, table_terrace, table_hall, furn_counter_marble
-- P11 : art-src/P11_icones_A.png + découpes ui_coin, ui_honey, ui_star, nav_menu, nav_upgrades, nav_goals, nav_reno, nav_shop
-- P12 : art-src/P12_icones_B.png + découpes ui_rush, ui_warp, ui_vip, ui_gift, ui_whisk, ui_crate, ui_trophy, ui_gear, room_counter, room_tea, room_terrace, room_hall
-- P13 : art-src/P13_decor_comptoir.png
-- P14 : art-src/P14_decor_salon.png
-- P15 : art-src/P15_decor_terrasse.png
-- P16 : art-src/P16_decor_fetes.png
-- P17 : art-src/P17_icone_appli.png + store/icon_512.png
-- P18 : art-src/P18_banniere.png + store/feature_1024x500.png + store/logo.png
-- Captures : store/screens/fr et store/screens/en
+P20 à P22 (24 déc., demande « trop peu de clients différents ») : une par heure, références MAHejuL8RgE + MAHekkkM3Zk. Aucun bleu-vert, turquoise ni vert dans les tenues (se confond avec le fond). Enfants : ajouter leur nom dans CUST_H (src/render/scene.js), 49 à 50.
+
+## À déposer sur le PC
+(rien)

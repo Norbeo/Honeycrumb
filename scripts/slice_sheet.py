@@ -15,7 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('--names', required=True); ap.add_argument('--rows', type=int, default=1)
 ap.add_argument('--height', type=int, default=256); ap.add_argument('--out', default='public/assets')
 ap.add_argument('--near', type=float, default=60); ap.add_argument('--far', type=float, default=150)
-ap.add_argument('--merge', type=int, default=44); ap.add_argument('--glass', default='', help='objets en verre ou lumineux : vraie transparence'); ap.add_argument('--square', action='store_true')
+ap.add_argument('--merge', type=int, default=44); ap.add_argument('--glass', default='', help='objets en verre ou lumineux : vraie transparence'); ap.add_argument('--teal', default='', help='sujets avec du bleu-vert proche du fond : seul le fond relié au bord est retiré'); ap.add_argument('--square', action='store_true')
 a = ap.parse_args()
 names = [n.strip() for n in a.names.split(',') if n.strip()]
 rgb = np.array(Image.open(a.sheet).convert('RGB')).astype(np.float32); H, W = rgb.shape[:2]
@@ -54,7 +54,16 @@ if glass and green:  # démélange complet : le fond vu à travers le verre devi
     gcol = np.clip((rgb - (1 - gm) * bg) / gm, 0, 255); lim = np.maximum(gcol[..., 0], gcol[..., 2]); gcol[..., 1] = np.minimum(gcol[..., 1], lim)
     ga = np.clip((ga - 0.1) / 0.9, 0, 1)
     dark = rgb.max(2) < 105; ga = np.where(dark, 1, ga); gcol = np.where(dark[..., None], np.minimum(rgb, rgb[..., [0, 0, 0]] + 14), gcol)  # contours et objets sombres : opaques
-small = ndi.binary_dilation(solid[::4, ::4], iterations=max(1, a.merge // 4))
+teal = set(filter(None, a.teal.split(',')))
+if teal:
+    d2 = np.sqrt(((rgb - bg) ** 2).sum(2)); zl2, zn2 = ndi.label(d2 < 34); bd = set(np.unique(np.concatenate([zl2[0], zl2[-1], zl2[:, 0], zl2[:, -1]])))
+    ix = range(1, zn2 + 1); med2 = ndi.median(d2, zl2, ix); ar2 = ndi.sum(np.ones_like(d2), zl2, ix); kb2 = np.zeros(zn2 + 1, bool)
+    for i, (v, n_) in enumerate(zip(med2, ar2), 1): kb2[i] = i in bd or (v < 30 and n_ > 12)
+    out = ndi.distance_transform_edt(~kb2[zl2]); ta = np.where(out > 4, 1, np.clip((d2 - 24) / 110, 0, 1)); ta[kb2[zl2]] = 0
+    tm = np.maximum(ta, 0.08)[..., None]; tcol = np.where(ta[..., None] < 1, np.clip((rgb - (1 - tm) * bg) / tm, 0, 255), rgb)
+    solid = solid | ((ta >= 1) & (d2 > 60))
+    fr = out <= 6; tcol[..., 1] = np.where(fr, np.minimum(tcol[..., 1], np.maximum(tcol[..., 0], tcol[..., 2])), tcol[..., 1])
+small = ndi.binary_dilation(solid[::4, ::4], iterations=a.merge // 4) if a.merge >= 4 else solid[::4, ::4]   # --merge 0 : sujets presque collés
 lab, n = ndi.label(small); area = ndi.sum(solid[::4, ::4], lab, range(1, n + 1))
 keep = [i + 1 for i, s in enumerate(area) if s > 0.002 * H * W / 16]
 if len(keep) != len(names):
@@ -67,8 +76,8 @@ for r in range(a.rows): order += sorted(bx[r * per:(r + 1) * per if r < a.rows -
 big = np.repeat(np.repeat(lab, 4, 0), 4, 1)[:H, :W]
 os.makedirs(a.out, exist_ok=True)
 for name, (_, kk) in zip(names, order):
-    al_, co_ = (ga, gcol) if name in glass else (alpha, col)
-    m = al_ * (ndi.binary_fill_holes(big == kk) if name in glass else big == kk); ys, xs = np.where(m > 0.05); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    al_, co_ = (ga, gcol) if name in glass else (ta, tcol) if name in teal else (alpha, col)
+    m = al_ * (ndi.binary_fill_holes(big == kk) if name in glass or name in teal else big == kk); ys, xs = np.where(m > 0.05); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     im = np.dstack([co_, m * 255])[y0:y1, x0:x1]
     im = Image.fromarray(np.round(im).astype(np.uint8), 'RGBA')
     if a.square: s = max(im.size); q = Image.new('RGBA', (s, s)); q.paste(im, ((s - im.width) // 2, (s - im.height) // 2)); im = q
