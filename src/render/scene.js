@@ -59,6 +59,7 @@ function chibi(c, x, y, o, t) {
 const BG = {
   counter: { floor: 0.597, win: [0.284, 0.13, 0.137, 0.177], door: [0.032, 0.374, 0.082, 0.1] },
   tea: { floor: 0.596, win: [0.286, 0.158, 0.133, 0.146], door: [0.033, 0.376, 0.076, 0.097] },
+  terrace: { floor: 0.596, sky: true }, // en plein air : c'est toute la scène qui change avec l'heure
 };
 const CUST_H = { cust_02: 49, cust_09: 49 }; // enfants : plus petits que les adultes (58 par défaut)
 const CUST_IDS = Array.from({ length: 16 }, (_, i) => `cust_${String(i + 1).padStart(2, '0')}`);
@@ -191,7 +192,7 @@ export class Scene {
     c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
     c.clearRect(0, 0, W, this.H);
     const bg = img(`room_bg_${this.room}`);
-    if (bg) { const meta = BG[this.room] || { floor: 0.58 }; const f = bg.height * meta.floor; c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); if (meta.win) this.tintWindow(c, meta); } else this.drawRoom(c, th);
+    if (bg) { const meta = BG[this.room] || { floor: 0.58 }; const f = bg.height * meta.floor; c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); if (meta.win) this.tintWindow(c, meta); else if (meta.sky) this.tintSky(c); } else this.drawRoom(c, th);
     drawEquip(c, s, this.room, 'wall', this.wallH, this.t);
     if (s.equip['hall.3'] && this.room === 'hall') drawCarpet(c, this.walkY);
     this.drawTables(c, s, th);
@@ -208,6 +209,7 @@ export class Scene {
     this.drawCounter(c, s, th);
     drawEquip(c, s, this.room, 'top', this.wallH, this.t);
     staff.filter((st) => st.slot === 2).forEach(drawStaff);
+    drawEquip(c, s, this.room, 'front', this.wallH, this.t, this.H);
     // clients (triés par profondeur)
     const list = [...this.customers].sort((a, b) => a.y - b.y);
     for (const cu of list) {
@@ -268,6 +270,18 @@ export class Scene {
       if (lace) { c.setLineDash([2, 2]); c.beginPath(); c.ellipse(tb.x, tb.y + 2, 10.5, 4.8, 0, 0, Math.PI * 2); c.strokeStyle = th.accent; c.lineWidth = 1; c.stroke(); c.setLineDash([]); }
       ell(c, tb.x, tb.y + 1, 4, 2.5, th.accent, true);
     }
+  }
+  /** Soir et nuit en extérieur : ciel et jardin assombris, lune et étoiles, lumière douce au sol. */
+  tintSky(c) {
+    const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const dusk = !night && (hr >= 17 || hr < 8); if (!night && !dusk) return;
+    const g = c.createLinearGradient(0, 0, 0, this.H); const f = this.wallH / this.H;
+    if (night) { g.addColorStop(0, '#4b589f'); g.addColorStop(f * 0.98, '#8a93cf'); g.addColorStop(f, '#a9aede'); g.addColorStop(1, '#c3c5ea'); }
+    else { g.addColorStop(0, 'rgba(255,158,150,.62)'); g.addColorStop(f * 0.62, 'rgba(255,205,150,.62)'); g.addColorStop(f * 0.8, 'rgba(255,190,130,.22)'); g.addColorStop(1, 'rgba(255,180,120,.16)'); }
+    c.save(); if (night) c.globalCompositeOperation = 'multiply'; // un voile chaud le soir : multiplier du bleu par de l'orange donnerait du gris
+    c.fillStyle = g; c.fillRect(0, 0, W, this.H); c.restore();
+    if (!night) return;
+    const k = this.wallH / 163; ell(c, 250, 44 * k, 13, 13, 'rgba(255,243,176,.2)'); ell(c, 250, 44 * k, 9, 9, '#fff3b0');
+    [[24, 34], [58, 58], [98, 30], [140, 48], [176, 26], [206, 62], [226, 30], [286, 60], [318, 34], [344, 70], [120, 74], [40, 82]].forEach(([x, y], i) => ell(c, x, y * k, 1, 1, `rgba(255,255,255,${0.6 + 0.4 * Math.sin(this.t * 1.5 + i * 2)})`));
   }
   /** Soir et nuit sur les vitres d'un décor illustré. */
   tintWindow(c, meta) {

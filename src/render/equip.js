@@ -2,13 +2,13 @@
 import { img } from './assets.js';
 import { OUT, rr, ell } from './draw.js';
 
-// Emplacement de l'illustration (x = centre, y = bas, h = hauteur). layer : wall (fond), top (sur le comptoir).
+// Emplacement de l'illustration (x = centre, y = bas, h = hauteur). layer : wall (fond), top (sur le comptoir), front (devant le comptoir ; bottom = distance au bas de la scène).
 const SPOT = {
   'counter.0': { layer: 'wall', x: 170, y: 10, h: 62 }, 'counter.1': { layer: 'top', x: 312, y: 3, h: 31 },
   'counter.2': { layer: 'wall', x: 60, abs: 58, h: 42, repeat: 3, gap: 120 }, 'counter.3': { layer: 'top', x: 262, y: 3, h: 28 },
   'tea.0': { layer: 'wall', x: 288, abs: 76, h: 46 }, 'tea.1': { layer: 'wall', inScene: false },
   'tea.2': { layer: 'wall', x: 180, y: 10, h: 66 }, 'tea.3': { layer: 'wall', x: 93, y: 6, h: 54 },
-  'terrace.0': { layer: 'wall', x: 123, abs: 101, h: 38, also: [[288, 66]] }, 'terrace.1': { layer: 'wall', inScene: false },
+  'terrace.0': { layer: 'front', x: 256, bottom: -3, h: 36, also: [326] }, 'terrace.1': { layer: 'wall', inScene: false },
   'terrace.2': { layer: 'top', x: 264, y: 3, h: 27 }, 'terrace.3': { layer: 'wall', x: 180, y: 14, h: 66 },
   'hall.0': { layer: 'wall', x: 206, abs: 84, h: 62 }, 'hall.1': { layer: 'wall', x: 123, abs: 112, h: 90 },
   'hall.2': { layer: 'wall', x: 180, y: 12, h: 68 }, 'hall.3': { layer: 'wall', x: 288, abs: 88, h: 62 },
@@ -53,11 +53,11 @@ const FX = {
 const inBand = (id, layer) => SPOT[id].layer === layer;
 
 /** Dessine les équipements possédés de la salle pour une couche donnée. */
-export function drawEquip(c, s, room, layer, wh, t) {
+export function drawEquip(c, s, room, layer, wh, t, H = 0) {
   for (let n = 0; n < 4; n++) {
     const id = `${room}.${n}`; if (!s.equip[id] || !inBand(id, layer)) continue;
     const im = img(`equip_${room}_${n}`);
-    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); for (const [ax, ay] of p.also || []) c.drawImage(im, ax - w / 2, ay - p.h, w, p.h);
+    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.bottom != null ? H + p.bottom : p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); for (const ax of p.also || []) c.drawImage(im, ax - w / 2, y - p.h, w, p.h);
       FX[id]?.(c, p, y, w, t); } } else DRAW[id]?.(c, wh, t);
   }
 }

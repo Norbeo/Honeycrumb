@@ -20,7 +20,7 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 | [x] | P12 | 4:3 | 3 --square ; ui_rush,ui_warp,ui_vip,ui_gift,ui_whisk,ui_crate,ui_trophy,ui_gear,room_counter,room_tea,room_terrace,room_hall | P12_icones_B.png | MAHemqs0n28 |
 | [x] | P13 | 4:3 | décor room_bg_counter | P13_decor_comptoir.png | MAHem0jIAUk |
 | [x] | P14 | 4:3 | décor room_bg_tea | P14_decor_salon.png | MAHenIBfwLA |
-| [ ] | P15 | 4:3 | décor room_bg_terrace | P15_decor_terrasse.png | |
+| [x] | P15 | 4:3 | décor room_bg_terrace | P15_decor_terrasse.png | MAHenVzOhLQ |
 | [ ] | P16 | 4:3 | décor room_bg_hall | P16_decor_fetes.png | |
 | [ ] | P17 | 1:1 | icône d'appli | P17_icone_appli.png | |
 | [ ] | P18 | 16:9 | bannière du Play Store | P18_banniere.png | |
@@ -31,3 +31,4 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 - P12 : art-src/P12_icones_B.png + découpes ui_rush, ui_warp, ui_vip, ui_gift, ui_whisk, ui_crate, ui_trophy, ui_gear, room_counter, room_tea, room_terrace, room_hall
 - P13 : art-src/P13_decor_comptoir.png
 - P14 : art-src/P14_decor_salon.png
+- P15 : art-src/P15_decor_terrasse.png
