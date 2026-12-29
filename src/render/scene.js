@@ -79,7 +79,7 @@ function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
   } else chibi(c, x, y, look, t);
 }
 
-function heart(c, x, y, k = 1) { c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(x - 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.arc(x + 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.moveTo(x - 4.8 * k, y + 0.8 * k); c.lineTo(x, y + 6 * k); c.lineTo(x + 4.8 * k, y + 0.8 * k); c.fill(); }
+function heart(c, x, y, k = 1) { c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(x - 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.arc(x + 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.moveTo(x + 4.6 * k, y + 1.2 * k); c.lineTo(x, y + 6 * k); c.lineTo(x - 4.6 * k, y + 1.2 * k); c.lineTo(x, y - 1.2 * k); c.closePath(); c.fill(); }
 
 export class Scene {
   /** @param {HTMLCanvasElement} canvas @param {{onTip:(roomId:string,amount:number)=>void, onGolden:()=>void}} cb */
@@ -200,7 +200,7 @@ export class Scene {
   pointer(px, py, s, now) {
     const x = px / this.scale, y = py / this.scale;
     if (this.golden && Math.hypot(x - this.golden.x, y - (this.golden.y - 18)) < 34) { this.golden = null; this.cb.onGolden(); return 'golden'; }
-    if (s.style.pet && Math.hypot(x - this.pet.x, y - (this.petY - 12)) < 17 && petReady(s, now)) { const c = this.cb.onPet(); this.pet.love = 1.6; this.pet.wait = 1.8; this.pet.tx = this.pet.x; this.parts.push({ type: 'text', text: '+' + fmt(c), x: this.pet.x, y: this.petY - 34, vy: -24, life: 1.1, max: 1.1, color: '#d6457a' }); for (let i = 0; i < 5; i++) this.parts.push({ type: 'heart', x: this.pet.x + rand(-12, 12), y: this.petY - 26, vx: rand(-12, 12), vy: rand(-34, -16), life: 0.9, max: 0.9 }); return 'pet'; }
+    if (s.style.pet && Math.hypot(x - this.pet.x, y - (this.petY - 13)) < 19 && petReady(s, now)) { const c = this.cb.onPet(); this.pet.love = 1.6; this.pet.wait = 1.8; this.pet.tx = this.pet.x; this.parts.push({ type: 'text', text: '+' + fmt(c), x: this.pet.x, y: this.petY - 34, vy: -24, life: 1.1, max: 1.1, color: '#d6457a' }); for (let i = 0; i < 5; i++) this.parts.push({ type: 'heart', x: this.pet.x + rand(-12, 12), y: this.petY - 26, vx: rand(-12, 12), vy: rand(-34, -16), life: 0.9, max: 0.9 }); return 'pet'; }
     let best = null, bd = 1e9;
     for (const c of this.customers) {
       if (c.tipped || c.state === 'leave') continue;
@@ -273,7 +273,7 @@ export class Scene {
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.bgCv, 0, 0); c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
   }
   drawPet(c, s, now) {
-    const im = img('pet_' + s.style.pet); if (!im) return; const p = this.pet, y = this.petY, moving = p.wait <= 0; const h = 27, w = (im.width / im.height) * h;
+    const im = img('pet_' + s.style.pet); if (!im) return; const p = this.pet, y = this.petY, moving = p.wait <= 0; const h = s.style.pet === 'bunny' ? 36 : 29, w = (im.width / im.height) * h;
     const hop = moving ? Math.abs(Math.sin(this.t * 9)) * 3.5 : 0; const sq = 1 + Math.sin(this.t * (p.love > 0 ? 12 : 3)) * (p.love > 0 ? 0.06 : 0.025);
     c.save(); c.translate(p.x, y); ell(c, 0, 0.5, 9, 2.6, 'rgba(60,30,10,.2)'); c.scale(p.dir * (2 - sq), sq); blit(c, im, -w / 2, -h - hop, w, h); c.restore();
     if (petReady(s, now) && p.love <= 0) heart(c, p.x, y - h - 9 + Math.sin(this.t * 4) * 1.5, 1.25);

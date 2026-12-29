@@ -11,7 +11,7 @@ export function drawAmbience(c, id, t, W, H) {
     c.globalAlpha = Math.min(1, Math.min(q, 1 - q) * 8) * 0.85;
     if (id === 'snow') { const r = 2 + b * 2.2; ell(c, x, y, r + 0.7, r + 0.7, 'rgba(120,150,205,.45)'); ell(c, x, y, r, r, '#fff'); }
     else if (id === 'bubbles') { const r = 3 + b * 4; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.9; c.stroke(); ell(c, x - r * 0.35, y - r * 0.35, r * 0.22, r * 0.22, '#fff'); }
-    else if (id === 'hearts') { const k = 0.8 + b * 0.6; c.fillStyle = COL.hearts[i % 2]; c.beginPath(); c.arc(x - 2.2 * k, y, 2.6 * k, 0, 7); c.arc(x + 2.2 * k, y, 2.6 * k, 0, 7); c.moveTo(x - 4.8 * k, y + 0.8); c.lineTo(x, y + 6 * k); c.lineTo(x + 4.8 * k, y + 0.8); c.fill(); }
+    else if (id === 'hearts') { const k = 0.8 + b * 0.6; c.fillStyle = COL.hearts[i % 2]; c.beginPath(); c.arc(x - 2.2 * k, y, 2.6 * k, 0, 7); c.arc(x + 2.2 * k, y, 2.6 * k, 0, 7); c.moveTo(x + 4.6 * k, y + 1.2 * k); c.lineTo(x, y + 6 * k); c.lineTo(x - 4.6 * k, y + 1.2 * k); c.lineTo(x, y - 1.2 * k); c.closePath(); c.fill(); }
     else { c.save(); c.translate(x, y); c.rotate(t * (0.6 + b) + i); c.beginPath(); c.ellipse(0, 0, 3.4, id === 'leaves' ? 1.7 : 2.1, 0, 0, Math.PI * 2); c.fillStyle = COL[id][i % 3]; c.fill(); c.restore(); }
   }
   c.restore();
