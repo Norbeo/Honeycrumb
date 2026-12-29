@@ -25,7 +25,7 @@ async function boot() {
 
   const canvas = document.getElementById('scene');
   let ui;
-  const scene = new Scene(canvas, { onTip: (room, amount, guest) => game.tip(room, amount, guest), onGolden: () => ui.showGolden() });
+  const scene = new Scene(canvas, { onTip: (room, amount, guest, combo) => game.tip(room, amount, guest, combo), onPet: () => game.cuddle(), onGolden: () => ui.showGolden() });
   scene.onPay = () => sfx('coin');
   ui = createUI(game, scene);
   ui.init(); scene.setRoom(game.room);
@@ -36,12 +36,15 @@ async function boot() {
   canvas.addEventListener('pointerdown', (e) => {
     const r = canvas.getBoundingClientRect(); const k = canvas.clientWidth / r.width; // k ≠ 1 quand l'interface est agrandie (tablette)
     const res = scene.pointer((e.clientX - r.left) * k, (e.clientY - r.top) * k, game.s, game.now());
-    if (res === 'tip') { sfx('tap'); buzz(); } else if (res === 'golden') { sfx('golden'); buzz(ImpactStyle.Medium); }
+    if (res === 'tip') { sfx('tap', scene.combo); buzz(); } else if (res === 'pet') { sfx('purr'); buzz(); } else if (res === 'golden') { sfx('golden'); buzz(ImpactStyle.Medium); }
   });
 
   game.on((type, d) => {
     switch (type) {
-      case 'buy': sfx('buy'); buzz(); break;
+      case 'buy': sfx('buy'); buzz(); if (d.id && d.n) scene.sparkle(d.id, d.n); break;
+      case 'styled': sfx('reward'); ui.refreshStyle(); break;
+      case 'unlock': sfx('level'); ui.toast(t('style.unlocked', { name: t(`${d.kind}.${d.id}`) })); break;
+      case 'special': ui.toast(t('special.toast', { name: t('product.' + d.id) })); break;
       case 'milestone': sfx('level'); scene.burst(); ui.toast(t('menu.milestone', { product: t('product.' + d.id) })); buzz(ImpactStyle.Medium); break;
       case 'deny': sfx('error'); break;
       case 'ach': sfx('reward'); ui.toast(t('ach.unlocked', { name: `${t('ach.' + d.group)} ${d.tier}` })); break;

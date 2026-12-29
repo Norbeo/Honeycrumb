@@ -94,6 +94,17 @@ try {
   const badOrder = await G(page, () => window.__scene.customers.filter((c) => !window.__game.s.products[c.prod]).length);
   check('les clients ne commandent que des recettes débloquées', badOrder === 0, `erreurs=${badOrder}`);
 
+  // ---------- 5b. Personnalisation et livraisons ----------
+  await G(page, () => { window.__game.s.honey = 60; });
+  await page.click('[data-testid="style"]'); await page.fill('[data-testid="shop-name"]', 'Chez <b>Lulu'); await page.press('[data-testid="shop-name"]', 'Enter');
+  await page.click('[data-testid="item-strawberry"]'); await page.waitForTimeout(150); await shot(page, '18-style'); await page.click('[data-testid="style-close"]'); await page.waitForTimeout(200);
+  const st = await G(page, () => ({ skin: window.__game.s.style.skin, honey: window.__game.s.honey, name: document.getElementById('roomname').textContent }));
+  check('acheter une tenue en miel et renommer la boulangerie', st.skin === 'strawberry' && st.honey >= 35 && st.honey < 60 && st.name === 'Chez bLulu', JSON.stringify(st));
+  await page.click('[data-testid="nav-goals"]'); await page.click('[data-testid="seg-deliv"]'); await page.click('[data-testid="send-0-short"]'); await page.waitForTimeout(300);
+  const gone = await page.locator('[data-testid="deliv-claim-0"]').count(); await G(page, () => { window.__game.s.deliv[0].end = Date.now() - 1; });
+  await page.click('[data-testid="deliv-claim-0"]'); await page.waitForTimeout(200); await shot(page, '19-deliveries');
+  check('envoyer une livraison puis récupérer la récompense', gone === 0 && await G(page, () => window.__game.s.stats.delivDone === 1 && !window.__game.s.deliv[0]));
+
   // ---------- 6. Pub récompensée simulée + boost ----------
   await page.click('[data-testid="boost"]');
   await page.waitForSelector('[data-testid="ad-sim"]');

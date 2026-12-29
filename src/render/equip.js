@@ -1,5 +1,5 @@
 // Équipements visibles dans la salle une fois achetés. Dessin vectoriel de secours, remplacé par equip_<salle>_<n>.png s'il existe.
-import { img } from './assets.js';
+import { img, blit } from './assets.js';
 import { OUT, rr, ell } from './draw.js';
 
 // Emplacement de l'illustration (x = centre, y = bas, h = hauteur). layer : wall (fond), top (sur le comptoir), front (devant le comptoir ; bottom = distance au bas de la scène).
@@ -57,7 +57,7 @@ export function drawEquip(c, s, room, layer, wh, t, H = 0) {
   for (let n = 0; n < 4; n++) {
     const id = `${room}.${n}`; if (!s.equip[id] || !inBand(id, layer)) continue;
     const im = img(`equip_${room}_${n}`);
-    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.bottom != null ? H + p.bottom : p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) c.drawImage(im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); for (const ax of p.also || []) c.drawImage(im, ax - w / 2, y - p.h, w, p.h);
+    if (im) { const p = SPOT[id]; const w = (im.width / im.height) * p.h; const y = p.bottom != null ? H + p.bottom : p.abs ?? wh + p.y; if (p.inScene !== false) { for (let r = 0; r < (p.repeat || 1); r++) blit(c, im, p.x + r * (p.gap || 0) - w / 2, y - p.h, w, p.h); for (const ax of p.also || []) blit(c, im, ax - w / 2, y - p.h, w, p.h);
       FX[id]?.(c, p, y, w, t); } } else DRAW[id]?.(c, wh, t);
   }
 }

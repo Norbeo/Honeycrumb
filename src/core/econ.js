@@ -2,7 +2,7 @@
 // Utilisé tel quel par le jeu (navigateur) ET par la simulation (Node).
 import {
   CFG, MILESTONES, PRODUCTS, ROOMS, EQUIPMENT, STAFF, STAFF_MAX, STAFF_BONUS, HERITAGE,
-  PRODUCT_BY_ID, ROOM_BY_ID, STAFF_BY_ID, EQUIP_BY_ID, ACHIEVEMENTS,
+  PRODUCT_BY_ID, ROOM_BY_ID, STAFF_BY_ID, EQUIP_BY_ID, ACHIEVEMENTS, SKINS, PETS,
 } from '../data/content.js';
 
 export const level = (s, id) => s.products[id] || 0;
@@ -38,11 +38,12 @@ export function roomMult(s, roomId) {
   for (const st of STAFF) if (st.room === roomId) m *= 1 + STAFF_BONUS * staffLevel(s, st.id);
   return m;
 }
+export const specialMult = (s, id) => (s.special.id === id ? CFG.specialMult : 1);
 export function roomBase(s, roomId) {
   let t = 0;
   for (const id of ROOM_BY_ID[roomId].products) {
     const p = PRODUCT_BY_ID[id]; const lv = level(s, id);
-    if (lv > 0) t += lv * p.income * milestoneMult(lv);
+    if (lv > 0) t += lv * p.income * milestoneMult(lv) * specialMult(s, id);
   }
   return t;
 }
@@ -59,11 +60,16 @@ export function meetGuest(s, id) {
   if (step) s.honey += 1;
   return step;
 }
+export const statOf = (s, name) => (name === 'stars' ? s.stars : name === 'guests' ? guestCount(s) : s.stats[name] || 0);
+export const styleOwned = (s, kind, it) => !!(it.free || s.style.own[`${kind}.${it.id}`] || (it.need && statOf(s, it.need.stat) >= it.need.n));
+/** Nombre de tenues et compagnons obtenus (la tenue de base ne compte pas). */
+export function styleCount(s) { let n = 0; for (const x of SKINS) if (!x.free && styleOwned(s, 'skin', x)) n++; for (const x of PETS) if (styleOwned(s, 'pet', x)) n++; return n; }
+export function comboMult(n) { return Math.min(CFG.comboMax, 1 + CFG.comboStep * Math.max(0, n - 1)); }
 export function rushActive(s, now) { return s.rushUntil > now; }
 
 /** Multiplicateur global permanent (sans le boost temporaire). */
 export function permMult(s) {
-  let m = (1 + CFG.starBonus * s.stars) * (1 + CFG.achBonus * achCount(s)) * (1 + CFG.guestBonus * guestPoints(s));
+  let m = (1 + CFG.starBonus * s.stars) * (1 + CFG.achBonus * achCount(s)) * (1 + CFG.guestBonus * guestPoints(s)) * (1 + CFG.styleBonus * styleCount(s));
   if (s.perm.goldenWhisk) m *= CFG.goldenWhiskMult;
   if (s.perm.starter) m *= CFG.starterMult;
   return m;

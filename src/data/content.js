@@ -21,6 +21,11 @@ export const CFG = {
   goldenWhiskMult: 2,
   starterMult: 1.25,
   vipDailyHoney: 5,
+  styleBonus: 0.02,       // +2 % par tenue ou compagnon obtenu
+  comboWindow: 3,         // secondes entre deux clients touchés pour garder l'enchaînement
+  comboStep: 0.125, comboMax: 2, // pourboire +12,5 % par cran, au plus x2
+  petCooldown: 180, petSeconds: 30, // câlin : 30 s de revenus toutes les 3 min
+  specialMult: 2, specialMin: 3,    // recette du jour : x2, dès 3 recettes connues
   guestBonus: 0.01,       // carnet des clients : +1 % par client rencontré, +1 % de plus quand il devient habitué
   guestRegular: 10,       // pourboires reçus d'un même client pour en faire un habitué
 };
@@ -111,6 +116,28 @@ export const SHOP_ITEMS = [
 // Carnet des clients : les 7 derniers, en tenue de fête, ne viennent que dans la salle des fêtes.
 export const GUESTS = Array.from({ length: 43 }, (_, i) => ({ id: `cust_${String(i + 1).padStart(2, '0')}`, room: i >= 36 ? 'hall' : null }));
 
+// Personnalisation. need = gagné en jouant, honey = prix en miel. Rien ici ne s'achète avec de l'argent réel.
+const need = (stat, n, key) => ({ stat, n, key });
+export const SKINS = [
+  { id: 'baker', free: true }, { id: 'strawberry', honey: 25 }, { id: 'sailor', honey: 40 }, { id: 'witch', honey: 60 },
+  { id: 'bee', need: need('guests', 20, 'achd.guests') }, { id: 'winter', need: need('daysPlayed', 4, 'achd.days') },
+  { id: 'princess', need: need('roomsMax', 4, 'achd.rooms') }, { id: 'star', need: need('stars', 10, 'achd.stars') },
+];
+export const PETS = [
+  { id: 'cat', need: need('taps', 60, 'achd.taps') }, { id: 'bunny', honey: 30 }, { id: 'dog', honey: 45 }, { id: 'hedgehog', honey: 60 },
+  { id: 'hamster', need: need('delivDone', 10, 'need.deliv') }, { id: 'duck', need: need('comboMax', 12, 'achd.combo') }, { id: 'panda', need: need('stars', 40, 'achd.stars') },
+];
+export const AMBIENCES = [
+  { id: 'petals', free: true }, { id: 'snow', honey: 10 }, { id: 'leaves', honey: 10 }, { id: 'bubbles', honey: 15 }, { id: 'hearts', honey: 20 },
+  { id: 'fireflies', need: need('goldenTaps', 10, 'achd.golden') },
+];
+// Livraisons : l'employé part, tu récupères la récompense à son retour (en secondes de revenus).
+export const DELIVERIES = [
+  { id: 'short', sec: 900, coinsSec: 360, honey: 0 }, { id: 'mid', sec: 3600, coinsSec: 1200, honey: 1 },
+  { id: 'long', sec: 14400, coinsSec: 3600, honey: 2 }, { id: 'night', sec: 28800, coinsSec: 6300, honey: 3 },
+];
+export const COURIERS = ['tobi', 'mina', 'bram'];
+
 // Objectifs guidés (suite linéaire, sert aussi de tutoriel).
 export const GOALS = [
   { id: 'g01', type: 'taps', target: 5, reward: { coinsSec: 30, min: 20 } },
@@ -122,6 +149,8 @@ export const GOALS = [
   { id: 'g25', type: 'guests', target: 10, reward: { honey: 3 } },
   { id: 'g06', type: 'staff', target: 1, reward: { coinsSec: 120, min: 100 } },
   { id: 'g09', type: 'room', target: 2, reward: { honey: 10 } },
+  { id: 'g26', type: 'style', target: 1, reward: { honey: 5 } },
+  { id: 'g27', type: 'deliv', target: 1, reward: { honey: 3 } },
   { id: 'g05', type: 'equip', target: 1, reward: { coinsSec: 120, min: 100 } },
   { id: 'g10', type: 'golden', target: 1, reward: { honey: 3 } },
   { id: 'g11', type: 'served', target: 200, reward: { coinsSec: 300, min: 500 } },
@@ -178,6 +207,8 @@ export const ACH_GROUPS = [
   { id: 'golden', stat: 'goldenTaps', tiers: [1, 10, 50, 200], honey: 4 },
   { id: 'staff', stat: 'staffUps', tiers: [5, 30, 100], honey: 4 },
   { id: 'equip', stat: 'equipBought', tiers: [4, 10, 16], honey: 4 },
+  { id: 'combo', stat: 'comboMax', tiers: [5, 12, 25], honey: 3 },
+  { id: 'deliv', stat: 'delivDone', tiers: [5, 30, 150], honey: 4 },
   { id: 'guests', stat: 'guests', tiers: [10, 25, 43], honey: 4 },
   { id: 'days', stat: 'daysPlayed', tiers: [3, 7, 30], honey: 5 },
 ];

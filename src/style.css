@@ -35,7 +35,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 #scene-overlay > * { pointer-events: auto; }
 .boost-btn { position: absolute; left: 7px; top: 7px; min-height: 36px; padding: 3px 11px; border-radius: 99px; background: linear-gradient(#ffd96a, #f5b642); border: 2px solid var(--cocoa); box-shadow: var(--shadow); font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 5px; }
 .boost-btn.active { background: linear-gradient(#ffb3c7, #f2829f); }
-.room-name { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); padding: 1px 14px; white-space: nowrap; border-radius: 99px; background: rgba(255, 253, 248, .92); border: 2px solid var(--cocoa); font-weight: 800; font-size: 13px; pointer-events: none !important; }
+.room-name { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); padding: 1px 14px; white-space: nowrap; border-radius: 99px; background: rgba(255, 253, 248, .92); border: 2px solid var(--cocoa); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; max-width: 46%; }
+.room-name span { overflow: hidden; text-overflow: ellipsis; } .pen { width: 14px; height: 14px; flex: 0 0 auto; }
 .vip-badge { position: absolute; right: 7px; top: 7px; padding: 2px 9px; border-radius: 99px; background: linear-gradient(#ffe27a, #f2b632); border: 2px solid var(--cocoa); font-weight: 800; font-size: 12px; }
 
 /* Objectif */
@@ -89,7 +90,7 @@ a.btn { color: inherit; text-decoration: none; }
 .card[data-testid="staff-auguste"] .pic img.ico { object-position: 50% 42%; }
 .card .body { flex: 1; min-width: 0; }
 .card .name { font-weight: 800; font-size: 15px; line-height: 1.05; display: flex; gap: 6px; align-items: baseline; }
-.card .name em { font-style: normal; font-size: 12px; color: var(--cocoa-l); }
+.card .name em { white-space: nowrap; font-style: normal; font-size: 12px; color: var(--cocoa-l); }
 .card .sub { font-size: 12px; color: var(--cocoa-l); font-weight: 700; line-height: 1.2; margin-top: 2px; }
 .card .btn { flex: 0 0 auto; min-width: 92px; flex-direction: column; gap: 0; line-height: 1.05; padding: 4px 8px; }
 .card .btn small { font-size: 11px; font-weight: 700; }
@@ -111,6 +112,20 @@ a.btn { color: inherit; text-decoration: none; }
 .guest .gs { font-size: 10px; font-weight: 700; color: var(--cocoa-l); min-height: 13px; line-height: 13px; }
 .guest.unmet { background: #f1e8d8; border-color: rgba(107, 66, 38, .3); box-shadow: none; } .guest.unmet .ico { filter: brightness(0); opacity: .16; }
 .guest.regular { background: linear-gradient(#fff3c4, #ffe08a); } .guest.regular .gs { color: var(--pink-d); }
+
+/* Ma boulangerie, livraisons, recette du jour */
+.modal.tall { width: min(420px, 100%); }
+.namebox input { width: 100%; margin: 6px 0 10px; padding: 8px 12px; border-radius: 14px; border: 2px solid var(--cocoa); background: var(--card); color: var(--cocoa); font: inherit; font-weight: 800; font-size: 17px; text-align: center; outline: none; user-select: text; -webkit-user-select: text; }
+.namebox input:focus { box-shadow: 0 0 0 3px #ffd96a; }
+.item { width: 100%; justify-content: flex-start; } .item .gp { height: 74px; } .item .gp .ico { width: 70px; height: 74px; } .item:active { transform: translateY(2px); }
+.item .gs { min-height: 15px; line-height: 1.15; } .item .gs .ico { width: 1.3em; height: 1.3em; } .item.todo { background: #f1e8d8; } .item.todo .gp { opacity: .55; }
+.modal .guests { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+.amb { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--cocoa); font-size: 28px; background: #ffe0ea; } .amb-snow { background: #cfe6ff; } .amb-leaves { background: #ffdca8; } .amb-bubbles { background: #d5f1fb; } .amb-fireflies { background: #4a5590; }
+.special { display: inline-block; margin-top: 2px; padding: 0 8px; border-radius: 99px; background: var(--pink); border: 1.5px solid var(--cocoa); font-size: 11px; font-weight: 800; }
+.seg.four { gap: 4px; } .seg.four button { font-size: 12px; padding: 6px 1px; }
+.deliv .body .btn.wide { margin-top: 6px; } .dopts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 5px; }
+.card .dopts .btn { min-width: 0; padding: 4px 2px; font-size: 12px; } .card .dopts .btn small { font-size: 10.5px; display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.modal.tall { padding-bottom: 0; } .modal.tall .row { position: sticky; bottom: 0; margin-top: 8px; padding: 6px 0 12px; background: linear-gradient(transparent, var(--cream) 30%); }
 
 /* Navigation */
 #nav { flex: 0 0 auto; display: flex; background: linear-gradient(#ffdcae, #ffd09a); border-top: 3px solid var(--cocoa); padding-bottom: var(--safe-bot); }
@@ -139,9 +154,9 @@ a.btn { color: inherit; text-decoration: none; }
 .modal .row .btn { width: 100%; min-height: 44px; font-size: 16px; }
 .big-reward { font-size: 30px; font-weight: 800; margin: 6px 0; }
 .setrow { display: flex; justify-content: space-between; align-items: center; padding: 8px 2px; border-bottom: 1px solid rgba(107, 66, 38, .2); font-weight: 700; text-align: left; }
-#toast-root { position: fixed; left: 0; right: 0; top: calc(var(--safe-top) + 64px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 60; }
+#toast-root { position: fixed; left: 0; right: 0; bottom: calc(var(--safe-bot) + 70px); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; z-index: 60; }
 .toast { background: var(--cocoa); color: #fff6e6; padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; max-width: 90%; text-align: center; animation: toast 2.4s forwards; box-shadow: 0 3px 0 rgba(0, 0, 0, .2); }
-@keyframes toast { 0% { transform: translateY(-10px); opacity: 0; } 8%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes toast { 0% { transform: translateY(10px); opacity: 0; } 8%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 
 /* Simulation de pub (web uniquement) */
 .ad-sim { position: fixed; inset: 0; z-index: 90; background: rgba(20, 10, 0, .85); display: grid; place-items: center; padding: 24px; }

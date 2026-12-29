@@ -3,12 +3,14 @@ import { t, getLang, setLang } from '../i18n/index.js';
 import { fmt, fmtTime } from '../core/format.js';
 import * as E from '../core/econ.js';
 import * as M from '../core/meta.js';
+import * as X from '../core/extras.js';
 import {
   ROOMS, ROOM_BY_ID, PRODUCT_BY_ID, EQUIPMENT, STAFF, STAFF_MAX, STAFF_BONUS, MILESTONES, HERITAGE, CFG,
-  GOALS, GUESTS, ACH_GROUPS, ACHIEVEMENTS, LOGIN_REWARDS, DAILY_REWARD, SHOP_ITEMS,
+  GOALS, GUESTS, ACH_GROUPS, ACHIEVEMENTS, LOGIN_REWARDS, DAILY_REWARD, SHOP_ITEMS, DELIVERIES, COURIERS,
 } from '../data/content.js';
-import { iconHTML } from '../render/assets.js';
+import { iconHTML, hasImg } from '../render/assets.js';
 
+const PEN = '<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffd35a" stroke="#6b4423" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 const LOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><rect x="4" y="10" width="16" height="12" rx="4" fill="#f7bf45" stroke="#6b4423" stroke-width="2"/><circle cx="12" cy="16" r="2" fill="#6b4423"/></svg>';
 const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#5fbf7a" stroke="#6b4423" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 import { priceOf, iapAvailable } from '../services/iap.js';
@@ -73,7 +75,8 @@ export function createUI(game, scene) {
       </div>`;
     $('#h-honey').onclick = () => setTab('shop');
     $('#h-set').onclick = openSettings;
-    put($('#scene-overlay'), `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>${iconHTML('ui_vip', '👑')} VIP</div><div class="room-name" id="roomname"></div>`);
+    put($('#scene-overlay'), `<button class="boost-btn" id="boost" data-testid="boost"></button><div class="vip-badge" id="vip" hidden>${iconHTML('ui_vip', '👑')} VIP</div><button class="room-name" id="style-btn" data-testid="style" aria-label="${t('style.title')}"><span id="roomname"></span>${PEN}</button>`);
+    $('#style-btn').onclick = () => { sfx('tap'); openStyle(); };
     $('#boost').onclick = async () => { await game.rushByAd(); };
   }
   function updateHud() {
@@ -86,7 +89,7 @@ export function createUI(game, scene) {
     const b = $('#boost'); b.classList.toggle('active', left > 0);
     put(b, left > 0 ? `${iconHTML('ui_rush', '⚡')} ${fmtTime(left)}` : `${iconHTML('ui_rush', '⚡')} x2 <i class="play"></i>`); b.setAttribute('aria-label', t('hud.boost'));
     $('#vip').hidden = !st.vip;
-    txt($('#roomname'), t('room.' + game.room));
+    txt($('#roomname'), st.style.name || 'Honeycrumb');
   }
 
   // =============== Objectif ===============
@@ -144,7 +147,7 @@ export function createUI(game, scene) {
     $('#nav').querySelectorAll('.nav-btn').forEach((b) => {
       const id = b.dataset.tab; b.classList.toggle('cur', ui.tab === id);
       let badge = false;
-      if (id === 'goals') badge = M.goalReady(st) || st.daily.missions.some((m) => M.missionReady(st, m)) || M.loginState(st, now).canClaim;
+      if (id === 'goals') badge = M.goalReady(st) || st.daily.missions.some((m) => M.missionReady(st, m)) || M.loginState(st, now).canClaim || X.anyDelivReady(st, now);
       if (id === 'reno') badge = E.starsOnReset(st) >= Math.max(3, Math.ceil(st.stars * 0.5));
       if (id === 'upgrades') badge = ROOMS.some((r) => E.upgradeAvailable(st, r.id));
       b.querySelector('.badge').hidden = !badge;
@@ -178,7 +181,7 @@ export function createUI(game, scene) {
     const room = ROOM_BY_ID[game.room];
     el.innerHTML = `<div class="mult"><span>${t('menu.income')} <b id="m-inc">0</b>${t('hud.perSec')}</span><button class="btn small" id="m-mode" data-testid="buy-mode"></button></div>` +
       room.products.map((id) => `<div class="card" data-id="${id}" data-testid="prod-${id}"><div class="pic">${iconHTML('product_' + id, PRODUCT_BY_ID[id].emoji)}</div>
-        <div class="body"><div class="name"><span>${t('product.' + id)}</span><em class="lv"></em></div><div class="sub"></div><div class="bar"><i></i></div></div>
+        <div class="body"><div class="name"><span>${t('product.' + id)}</span><em class="lv"></em></div><span class="special" hidden>${t('special.badge')}</span><div class="sub"></div><div class="bar"><i></i></div></div>
         <button class="btn" data-testid="buy-${id}"><span class="bl"></span><small class="cost"></small></button></div>`).join('');
     $('#m-mode').onclick = () => { const i = BUY_MODES.indexOf(s().settings.buy); s().settings.buy = BUY_MODES[(i + 1) % BUY_MODES.length]; sfx('tap'); };
     el.querySelectorAll('.card').forEach((c) => bindHold($('.btn', c), () => game.buyProduct(c.dataset.id)));
@@ -189,7 +192,8 @@ export function createUI(game, scene) {
         txt($('#m-mode', el), `${t('menu.buy')} ${mode === 'max' ? t('menu.max') : 'x' + mode}`);
         el.querySelectorAll('.card').forEach((c) => {
           const id = c.dataset.id; const p = PRODUCT_BY_ID[id]; const lv = E.level(st, id); const pv = E.previewBuy(st, id, mode);
-          const per = p.income * E.milestoneMult(lv || 1) * E.roomMult(st, game.room) * E.globalMult(st, now);
+          $('.special', c).hidden = st.special.id !== id;
+          const per = E.specialMult(st, id) * p.income * E.milestoneMult(lv || 1) * E.roomMult(st, game.room) * E.globalMult(st, now);
           c.classList.toggle('locked', lv === 0);
           txt($('.lv', c), lv ? t('menu.level', { n: lv }) : '');
           txt($('.sub', c), lv ? `${fmt(per * lv)}${t('hud.perSec')}${E.nextMilestone(lv) ? `  •  ${t('menu.nextShort', { n: E.nextMilestone(lv) })}` : ''}` : t('menu.each', { n: fmt(per) }));
@@ -238,11 +242,13 @@ export function createUI(game, scene) {
   // --- Objectifs : missions du jour + trophées ---
   function buildGoals(el) {
     const seg = ui.seg.goals;
-    const head = `<div class="seg"><button data-seg="daily" class="${seg === 'daily' ? 'cur' : ''}" data-testid="seg-daily">${t('tab.daily')}</button><button data-seg="trophies" class="${seg === 'trophies' ? 'cur' : ''}" data-testid="seg-trophies">${t('tab.trophies')}</button><button data-seg="guests" class="${seg === 'guests' ? 'cur' : ''}" data-testid="seg-guests">${t('tab.guests')}</button></div>`;
+    const head = `<div class="seg four"><button data-seg="daily" class="${seg === 'daily' ? 'cur' : ''}" data-testid="seg-daily">${t('tab.daily')}</button><button data-seg="deliv" class="${seg === 'deliv' ? 'cur' : ''}" data-testid="seg-deliv">${t('tab.deliv')}<i class="dot" hidden></i></button><button data-seg="trophies" class="${seg === 'trophies' ? 'cur' : ''}" data-testid="seg-trophies">${t('tab.trophies')}</button><button data-seg="guests" class="${seg === 'guests' ? 'cur' : ''}" data-testid="seg-guests">${t('tab.guests')}</button></div>`;
     let body = '';
     if (seg === 'daily') {
       body = `<div id="login"></div><div class="sec"><span>${t('daily.title')}</span><span class="muted">${t('daily.resets')}</span></div>` +
         s().daily.missions.map((m, i) => `<div class="card" data-i="${i}" data-testid="mission-${i}"><div class="pic">${iconHTML('nav_goals', '🎯')}</div><div class="body"><div class="name"></div><div class="sub"></div><div class="bar"><i></i></div></div><button class="btn honey"></button></div>`).join('') + `<div class="muted center" id="allbonus"></div>`;
+    } else if (seg === 'deliv') {
+      body = `<p class="muted" style="margin:2px 2px 6px">${t('deliv.help')}</p>` + COURIERS.map((c, i) => `<div class="card deliv" data-slot="${i}" data-testid="deliv-${i}"><div class="pic">${iconHTML('staff_' + c, '🛵')}</div><div class="body"></div></div>`).join('');
     } else if (seg === 'guests') {
       body = `<div class="sec"><span id="gb-n"></span><span class="muted" id="gb-b"></span></div><p class="muted" style="margin:0 2px 6px">${t('guest.help', { n: CFG.guestRegular })}</p><div class="guests">` +
         GUESTS.map((g) => `<div class="guest" data-gid="${g.id}" data-testid="guest-${g.id}"><div class="gp">${iconHTML(g.id, '🙂')}</div><span class="gn"></span><small class="gs"></small></div>`).join('') + '</div>';
@@ -256,7 +262,23 @@ export function createUI(game, scene) {
     return {
       update() {
         const st = s(); const now = game.now();
-        if (seg === 'daily') {
+        $('[data-seg="deliv"] .dot', el).hidden = seg === 'deliv' || !X.anyDelivReady(st, now);
+        if (seg === 'deliv') {
+          el.querySelectorAll('[data-slot]').forEach((c) => {
+            const i = Number(c.dataset.slot); const d = st.deliv[i]; const open = i < X.delivSlots(st); const ready = X.delivReady(st, i, now);
+            const sig = !open ? 'lock' : !d ? 'idle' : ready ? 'ready' : 'run' + d.id; const box = $('.body', c); c.classList.toggle('locked', !open);
+            if (c.dataset.sig !== sig) {
+              c.dataset.sig = sig;
+              if (!open) box.innerHTML = `<div class="name">${t('staff.' + COURIERS[i])}</div><div class="sub">${LOCK} ${i === 1 ? t('achd.rooms', { n: 3 }) : t('achd.stars', { n: 25 })}</div>`;
+              else if (!d) box.innerHTML = `<div class="name">${t('deliv.idle', { name: t('staff.' + COURIERS[i]) })}</div><div class="dopts">${DELIVERIES.map((x) => `<button class="btn small" data-send="${x.id}" data-testid="send-${i}-${x.id}"><b>${x.sec < 3600 ? `${x.sec / 60} min` : `${x.sec / 3600} h`}</b><small></small></button>`).join('')}</div>`;
+              else box.innerHTML = `<div class="name">${t(ready ? 'deliv.ready' : 'deliv.run', { name: t('staff.' + COURIERS[i]) })}</div><div class="sub"></div>${ready ? `<button class="btn honey pulse wide" data-claim data-testid="deliv-claim-${i}">${t('daily.claim')}</button>` : '<div class="bar"><i></i></div>'}`;
+              box.querySelectorAll('[data-send]').forEach((b) => { b.onclick = () => game.sendDelivery(i, b.dataset.send); });
+              const cl = $('[data-claim]', box); if (cl) cl.onclick = () => game.claimDelivery(i);
+            }
+            if (open && !d) box.querySelectorAll('[data-send]').forEach((b) => { const r = X.delivReward(st, DELIVERIES.find((x) => x.id === b.dataset.send)); put($('small', b), `<span>${iconHTML('ui_coin', '🪙')}${fmt(r.coins)}</span><span>${r.honey ? `${iconHTML('ui_honey', '🍯')}${r.honey}` : '&nbsp;'}</span>`); });
+            else if (d) { const r = X.delivReward(st, DELIVERIES.find((x) => x.id === d.id) || DELIVERIES[0]); put($('.sub', box), `${rewardLine(r)}${ready ? '' : ` • ${fmtTime(Math.ceil((d.end - now) / 1000))}`}`); const bar = $('.bar i', box); if (bar) bar.style.width = `${Math.max(2, Math.min(100, ((now - d.start) / (d.end - d.start)) * 100))}%`; }
+          });
+        } else if (seg === 'daily') {
           const lg = M.loginState(st, now); const box = $('#login', el);
           const sig = `${lg.canClaim}-${lg.nextDay}`;
           if (box.dataset.sig !== sig) {
@@ -392,6 +414,37 @@ export function createUI(game, scene) {
   }
   document.addEventListener('click', handleSettingClick);
 
+  // =============== Ma boulangerie : nom, tenues, compagnons, ambiances ===============
+  function openStyle(kind = 'skin') {
+    if (ui.modalOpen) return;
+    ui.styleKind = kind;
+    modal({ title: t('style.title'), html: `<label class="namebox"><input id="shop-name" type="text" maxlength="18" autocomplete="off" spellcheck="false" enterkeyhint="done" data-testid="shop-name"></label><div class="seg">${['skin', 'pet', 'amb'].map((k) => `<button data-kind="${k}" data-testid="style-${k}">${t('style.' + k)}</button>`).join('')}</div><p class="muted" id="style-help"></p><div class="guests" id="style-grid"></div>`, actions: [{ label: t('common.close'), id: 'style-close' }], cls: 'tall' });
+    const inp = $('#shop-name'); inp.value = s().style.name; inp.placeholder = t('style.name');
+    const save = () => { inp.value = game.rename(inp.value); updateHud(); };
+    inp.addEventListener('change', save); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
+    $('#modal-root .seg').onclick = (e) => { const b = e.target.closest('[data-kind]'); if (b) { sfx('tap'); ui.styleKind = b.dataset.kind; refreshStyle(); } };
+    $('#style-grid').onclick = (e) => {
+      const b = e.target.closest('[data-item]'); if (!b) return; const k = ui.styleKind; const it = X.STYLE[k].find((x) => x.id === b.dataset.item);
+      if (!it || (it.need && !E.styleOwned(s(), k, it))) { sfx('error'); return; }
+      if (!E.styleOwned(s(), k, it)) game.buyStyle(k, it.id);
+      else game.wear(k, s().style[k] === it.id && k !== 'skin' ? '' : it.id);
+    };
+    refreshStyle();
+  }
+  const ART = { skin: (id) => (id === 'baker' ? 'baker' : 'skin_' + id), pet: (id) => 'pet_' + id };
+  const AMB_ICO = { petals: '🌸', snow: '❄️', leaves: '🍂', bubbles: '🫧', hearts: '💗', fireflies: '✨' };
+  function refreshStyle() {
+    const grid = $('#style-grid'); if (!grid) return; const st = s(); const k = ui.styleKind;
+    document.querySelectorAll('#modal-root [data-kind]').forEach((b) => b.classList.toggle('cur', b.dataset.kind === k));
+    txt($('#style-help'), k === 'amb' ? t('style.help.amb') : t('style.help', { n: Math.round(E.styleCount(st) * CFG.styleBonus * 100) }));
+    const list = X.STYLE[k].filter((x) => k === 'amb' || hasImg(ART[k](x.id)));
+    grid.innerHTML = list.map((x) => {
+      const own = E.styleOwned(st, k, x); const on = st.style[k] === x.id;
+      const foot = on ? t('style.on') : own ? t('style.wear') : x.honey ? `${iconHTML('ui_honey', '🍯')} ${x.honey}` : `${LOCK} ${t(x.need.key, { n: x.need.n })} (${Math.min(x.need.n, Math.floor(E.statOf(st, x.need.stat)))}/${x.need.n})`;
+      return `<button class="guest item ${on ? 'regular' : ''} ${own ? '' : 'todo'}" data-item="${x.id}" data-testid="item-${x.id}"><div class="gp">${k === 'amb' ? `<span class="amb amb-${x.id}">${AMB_ICO[x.id]}</span>` : iconHTML(ART[k](x.id), '🙂')}</div><span class="gn">${t(`${k}.${x.id}`)}</span><small class="gs">${foot}</small></button>`;
+    }).join('') || `<p class="muted">${t('shop.soon')}</p>`;
+  }
+
   // =============== Fenêtres d'événements ===============
   async function showOffline(o) {
     const st = s(); const auto = game.offlineAutoMult(); const total = o.gain * auto;
@@ -418,7 +471,7 @@ export function createUI(game, scene) {
   async function showLogin() {
     const lg = M.loginState(s(), game.now()); if (!lg.canClaim) return;
     const rw = M.grantPreview(s(), LOGIN_REWARDS[lg.nextDay - 1], game.now());
-    const res = await modal({ title: `${iconHTML('ui_gift', '🎁')} ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().vip ? `<p class="muted">${iconHTML('ui_vip', '👑')} +5 ${iconHTML('ui_honey', '🍯')}</p>` : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
+    const res = await modal({ title: `${iconHTML('ui_gift', '🎁')} ${t('login.title')}`, html: `<p>${t('login.day', { n: lg.nextDay })}</p><div class="big-reward">${rewardLine(rw)}</div>${s().special.id ? `<p class="muted">${iconHTML('product_' + s().special.id, '🥐')} ${t('special.toast', { name: t('product.' + s().special.id) })}</p>` : ''}${s().vip ? `<p class="muted">${iconHTML('ui_vip', '👑')} +5 ${iconHTML('ui_honey', '🍯')}</p>` : ''}`, actions: [{ label: t('login.claim'), cls: 'honey', id: 'login-modal-claim', value: 'ok' }], dismiss: false });
     if (res === 'ok') game.claimLogin();
   }
 
@@ -429,5 +482,5 @@ export function createUI(game, scene) {
   }
   function rebuild() { ui.panel = null; init(); }
 
-  return { init, rebuild, updateAll, updateHud, toast, modal, showOffline, showGolden, showLogin, setTab, setRoom, renderPanel, state: ui };
+  return { init, rebuild, updateAll, updateHud, toast, modal, showOffline, showGolden, showLogin, openStyle, refreshStyle, setTab, setRoom, renderPanel, state: ui };
 }

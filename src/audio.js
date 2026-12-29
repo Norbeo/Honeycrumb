@@ -16,7 +16,8 @@ function note(freq, start, dur, vol = 0.12, type = 'sine') { const c = ac(); if 
 
 const SFX = {
   coin: () => { note(880, 0, 0.12, 0.04); note(1320, 0.05, 0.14, 0.035); },
-  tap: () => { note(660, 0, 0.08, 0.1, 'triangle'); },
+  tap: (n = 1) => { note(660 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, Math.max(0, n - 1))] / 12), 0, 0.09, 0.1, 'triangle'); }, // monte la gamme avec l'enchaînement
+  purr: () => { [330, 392, 494].forEach((f, i) => note(f, i * 0.09, 0.22, 0.07)); },
   buy: () => { note(523, 0, 0.1, 0.1); note(659, 0.07, 0.12, 0.1); },
   level: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.08, 0.2, 0.1)); },
   golden: () => { [784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.07, 0.25, 0.1)); },
@@ -24,7 +25,7 @@ const SFX = {
   error: () => { note(220, 0, 0.15, 0.05, 'triangle'); },
   reno: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * 0.09, 0.3, 0.1)); },
 };
-export function sfx(name) { if (enabled && SFX[name]) { try { SFX[name](); } catch { /* audio indisponible */ } } }
+export function sfx(name, arg) { if (enabled && SFX[name]) { try { SFX[name](arg); } catch { /* audio indisponible */ } } }
 
 // ---------- Musique : 8 mesures d'accords arpégés, mélodie tirée au hasard dans l'accord ----------
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);

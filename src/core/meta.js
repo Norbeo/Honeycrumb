@@ -40,6 +40,8 @@ export function goalProgress(s, g) {
     case 'stars': return s.stars;
     case 'ach': return achCount(s);
     case 'guests': return guestCount(s);
+    case 'style': return s.stats.styled;
+    case 'deliv': return s.stats.delivSent;
     default: return 0;
   }
 }

@@ -17,6 +17,18 @@ export async function loadAssets(onProgress = () => {}) {
   })));
 }
 export const img = (id) => images[id] || null;
+// Réduire une grande illustration à chaque image coûte cher : on garde une copie déjà à la taille de l'écran.
+let ratio = 1;
+export function setRatio(k) { if (k !== ratio) { ratio = k; for (const id in images) images[id]._c = null; } }
+export function blit(c, im, x, y, w, h) {
+  const ph = Math.max(1, Math.round(h * ratio)); if (ph >= im.height) { c.drawImage(im, x, y, w, h); return; }
+  const cache = im._c || (im._c = new Map()); let cv = cache.get(ph);
+  if (!cv) {
+    cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * ratio)); cv.height = ph;
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, ph); cache.set(ph, cv);
+  }
+  c.drawImage(cv, x, y, w, h);
+}
 export const hasImg = (id) => !!images[id];
 
 /** HTML d'une icône : image si disponible, sinon emoji de secours. */

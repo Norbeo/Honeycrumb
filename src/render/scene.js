@@ -1,9 +1,12 @@
 // Scène Canvas : salle, clients chibi, employés, particules. Purement visuelle (l'argent est géré par core/econ).
 // Chaque élément a un dessin de secours vectoriel ; si une illustration existe dans assets (ex. cust_01), elle la remplace.
-import { img } from './assets.js';
-import { ROOM_BY_ID, PRODUCT_BY_ID, STAFF, GUESTS } from '../data/content.js';
+import { img, blit, setRatio } from './assets.js';
+import { ROOM_BY_ID, PRODUCT_BY_ID, STAFF, GUESTS, CFG } from '../data/content.js';
 import * as E from '../core/econ.js';
 import { fmt } from '../core/format.js';
+import { petReady } from '../core/extras.js';
+import { drawAmbience } from './ambience.js';
+import { t as tr } from '../i18n/index.js';
 import { OUT, rr, ell } from './draw.js';
 import { drawEquip, drawCarpet, drawParasol } from './equip.js';
 
@@ -72,23 +75,25 @@ function drawSpriteOrChibi(c, spriteId, x, y, look, t, h = 58) {
     const sq = 1 + Math.sin(t * (look.speed || 6) + (look.phase || 0)) * (walk ? 0.03 : 0.018);
     c.save(); c.translate(x, y); ell(c, 0, 1, 11, 3.2, 'rgba(60,30,10,.2)');
     if (walk) c.rotate(Math.sin(t * (look.speed || 6) * 0.5 + (look.phase || 0)) * 0.07);
-    c.scale(2 - sq, sq); c.drawImage(im, -w / 2, -h + (walk ? -Math.abs(bob) : 0), w, h); c.restore();
+    c.scale(2 - sq, sq); blit(c, im, -w / 2, -h + (walk ? -Math.abs(bob) : 0), w, h); c.restore();
   } else chibi(c, x, y, look, t);
 }
+
+function heart(c, x, y, k = 1) { c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(x - 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.arc(x + 2.2 * k, y, 2.6 * k, 0, Math.PI * 2); c.moveTo(x - 4.8 * k, y + 0.8 * k); c.lineTo(x, y + 6 * k); c.lineTo(x + 4.8 * k, y + 0.8 * k); c.fill(); }
 
 export class Scene {
   /** @param {HTMLCanvasElement} canvas @param {{onTip:(roomId:string,amount:number)=>void, onGolden:()=>void}} cb */
   constructor(canvas, cb) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.cb = cb;
     this.t = 0; this.room = 'counter'; this.customers = []; this.parts = []; this.spawnAcc = 0; this.nextId = 1; this.order = 0;
-    this.golden = null; this.coinSfxAt = 0; this.onPay = null;
+    this.golden = null; this.combo = 0; this.comboAt = -99; this.pet = { x: 60, tx: 90, wait: 1, dir: 1, love: 0 }; this.coinSfxAt = 0; this.onPay = null;
     this.resize();
   }
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const w = this.canvas.clientWidth || 360; const h = this.canvas.clientHeight || 240;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
-    this.scale = w / W; this.H = h / this.scale; this.dpr = dpr; this.cssW = w; this.cssH = h;
+    this.scale = w / W; this.bgKey = ''; setRatio(dpr * this.scale); this.H = h / this.scale; this.dpr = dpr; this.cssW = w; this.cssH = h;
     this.wallH = this.H * 0.58; this.walkY = this.wallH + (this.H - this.wallH) * 0.52;
     this.queueX = [194, 168, 142, 116]; this.doorX = 16;
     this.layoutSeats();
@@ -125,6 +130,7 @@ export class Scene {
       if (Math.random() < 0.5) this.parts.push({ type: 'spark', x: g.x + rand(-12, 12), y: g.y - rand(0, 36), vx: 0, vy: -10, life: 0.7, max: 0.7 });
       if (g.x > W + 30) this.golden = null;
     }
+    this.stepPet(dt, s);
     for (const p of this.parts) { p.life -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; if (p.type === 'heart') p.vy -= 0 ; }
     this.parts = this.parts.filter((p) => p.life > 0);
   }
@@ -143,6 +149,21 @@ export class Scene {
   }
   /** Un client ne commande que ce qui est déjà à la carte. */
   pickProduct(s) { const all = ROOM_BY_ID[this.room].products; const open = all.filter((id) => E.level(s, id) > 0); const ids = open.length ? open : all.slice(0, 1); return ids[Math.floor(Math.random() * ids.length)]; }
+  /** Le compagnon trottine devant la salle, s'arrête, repart. */
+  stepPet(dt, s) {
+    const p = this.pet; if (!s.style.pet) return;
+    p.love = Math.max(0, p.love - dt);
+    if (p.wait > 0) { p.wait -= dt; if (p.wait <= 0) { p.tx = rand(24, 205); p.dir = p.tx > p.x ? 1 : -1; } return; }
+    const d = p.tx - p.x; if (Math.abs(d) < 1.5) { p.wait = rand(1.5, 5); return; }
+    p.x += Math.sign(d) * Math.min(Math.abs(d), 34 * dt);
+  }
+  get petY() { return Math.min(this.H - 4, this.walkY + 19); }
+  /** Petit éclat sur la pâtisserie qu'on vient d'améliorer. */
+  sparkle(id, n = 1) {
+    const i = ROOM_BY_ID[this.room].products.indexOf(id); if (i < 0 || this.parts.length > 90) return; const x = 288 + (i - 1) * 32, y = this.wallH + 30;
+    for (let k = 0; k < 7; k++) this.parts.push({ type: 'spark', x: x + rand(-12, 12), y: y + rand(-10, 8), vx: rand(-22, 22), vy: rand(-46, -12), life: 0.55, max: 0.55 });
+    this.parts.push({ type: 'text', text: '+' + n, x, y: y - 16, vy: -24, life: 0.7, max: 0.7, color: '#4c9a63' });
+  }
   freeSeat() { const f = this.seats.filter((s) => !s.taken); return f.length ? pick(f) : null; }
   stepCustomer(c, dt, s, now) {
     const sp = 62 * dt;
@@ -179,6 +200,7 @@ export class Scene {
   pointer(px, py, s, now) {
     const x = px / this.scale, y = py / this.scale;
     if (this.golden && Math.hypot(x - this.golden.x, y - (this.golden.y - 18)) < 34) { this.golden = null; this.cb.onGolden(); return 'golden'; }
+    if (s.style.pet && Math.hypot(x - this.pet.x, y - (this.petY - 12)) < 17 && petReady(s, now)) { const c = this.cb.onPet(); this.pet.love = 1.6; this.pet.wait = 1.8; this.pet.tx = this.pet.x; this.parts.push({ type: 'text', text: '+' + fmt(c), x: this.pet.x, y: this.petY - 34, vy: -24, life: 1.1, max: 1.1, color: '#d6457a' }); for (let i = 0; i < 5; i++) this.parts.push({ type: 'heart', x: this.pet.x + rand(-12, 12), y: this.petY - 26, vx: rand(-12, 12), vy: rand(-34, -16), life: 0.9, max: 0.9 }); return 'pet'; }
     let best = null, bd = 1e9;
     for (const c of this.customers) {
       if (c.tipped || c.state === 'leave') continue;
@@ -186,10 +208,12 @@ export class Scene {
     }
     if (!best) return null;
     best.tipped = true; best.look.happy = true;
-    const tip = E.tipValue(s, this.room, now);
+    this.combo = this.t - this.comboAt <= CFG.comboWindow ? this.combo + 1 : 1; this.comboAt = this.t;
+    const tip = E.tipValue(s, this.room, now) * E.comboMult(this.combo);
+    if (this.combo >= 3) { this.parts = this.parts.filter((p) => p.type !== 'combo'); this.parts.push({ type: 'combo', text: tr('combo', { n: this.combo }), x: Math.max(48, Math.min(W - 48, best.x)), y: best.y - 84, vy: -8, life: 1.1, max: 1.1, k: Math.min(1, this.combo / 12) }); }
     this.parts.push({ type: 'text', text: '+' + fmt(tip), x: best.x, y: best.y - 68, vy: -26, life: 1, max: 1, color: '#d6457a' });
     for (let i = 0; i < 3; i++) this.parts.push({ type: 'heart', x: best.x + rand(-8, 8), y: best.y - 60, vx: rand(-14, 14), vy: rand(-34, -18), life: 0.8, max: 0.8 });
-    this.cb.onTip(this.room, tip, best.sprite);
+    this.cb.onTip(this.room, tip, best.sprite, this.combo);
     return 'tip';
   }
   burst(kind = 'confetti') {
@@ -201,13 +225,14 @@ export class Scene {
     c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
     c.clearRect(0, 0, W, this.H);
     const bg = img(`room_bg_${this.room}`);
-    if (bg) { const meta = BG[this.room] || { floor: 0.58 }; const f = bg.height * meta.floor; c.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); c.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH); if (meta.win) this.tintWindow(c, meta); else if (meta.sky) this.tintSky(c); } else this.drawRoom(c, th);
+    if (bg) this.drawBackdrop(c, bg); else this.drawRoom(c, th);
     drawEquip(c, s, this.room, 'wall', this.wallH, this.t);
     if (s.equip['hall.3'] && this.room === 'hall') drawCarpet(c, this.walkY);
     this.drawTables(c, s, th);
     // personnel : derrière le comptoir, sauf le 3e employé qui sert en salle
     const bx = 286, by = this.wallH + 4;
-    drawSpriteOrChibi(c, 'baker', bx, by, { hair: 0, hairColor: '#8a5a3c', skin: SKINS[0], outfit: '#f6efe3', hat: true, apron: true, phase: 0, speed: 3, bob: 1.5, happy: true }, this.t, 62);
+    const skin = s.style.skin !== 'baker' && img('skin_' + s.style.skin) ? 'skin_' + s.style.skin : 'baker';
+    drawSpriteOrChibi(c, skin, bx, by, { hair: 0, hairColor: '#8a5a3c', skin: SKINS[0], outfit: '#f6efe3', hat: true, apron: true, phase: 0, speed: 3, bob: 1.5, happy: true }, this.t, 62);
     const staffPos = [[246, by], [326, by], [215, this.wallH + 20]];
     const staff = STAFF.filter((st) => st.room === this.room && E.staffLevel(s, st.id) > 0);
     const drawStaff = (st) => {
@@ -224,14 +249,34 @@ export class Scene {
     for (const cu of list) {
       drawSpriteOrChibi(c, cu.sprite, cu.x, cu.y, { ...cu.look, bob: cu.state === 'eat' ? 0.4 : 1.6, speed: cu.state === 'eat' || cu.state === 'queue' || cu.state === 'order' ? 3 : 11 }, this.t, CUST_H[cu.sprite]);
       if (cu.state === 'order') this.drawBubble(c, cu);
-      else if (cu.sprite && !cu.tipped && s.goalIdx > 0 && !s.guests[cu.sprite] && img('ui_star')) { const sy = cu.y - (CUST_H[cu.sprite] || 58) - 11 + Math.sin(this.t * 4 + cu.id) * 1.5; c.drawImage(img('ui_star'), cu.x - 6, sy, 12, 12); } // nouveau visage pour le carnet
+      else if (cu.sprite && !cu.tipped && s.goalIdx > 0 && !s.guests[cu.sprite] && img('ui_star')) { const sy = cu.y - (CUST_H[cu.sprite] || 58) - 11 + Math.sin(this.t * 4 + cu.id) * 1.5; blit(c, img('ui_star'), cu.x - 6, sy, 12, 12); } // nouveau visage pour le carnet
     }
     const para = this.room === 'terrace' && s.equip['terrace.1'] && img('equip_terrace_1');
-    if (para) for (const tb of this.tables) { const h = 72, w = (para.width / para.height) * h; c.drawImage(para, tb.x - w / 2, tb.y + 6 - h, w, h); }
+    if (para) for (const tb of this.tables) { const h = 72, w = (para.width / para.height) * h; blit(c, para, tb.x - w / 2, tb.y + 6 - h, w, h); }
     if (this.room === 'terrace' && s.equip['terrace.1'] && !para) for (const tb of this.tables) drawParasol(c, tb.x, tb.y + 2, th.accent);
+    if (s.style.pet) this.drawPet(c, s, now);
+    drawAmbience(c, s.style.amb, this.t, W, this.H);
     this.drawHint(c, s, list);
     if (this.golden) { const g = this.golden; drawSpriteOrChibi(c, 'golden', g.x, g.y, g.look, this.t, 66); if (!img('golden')) ell(c, g.x, g.y - 52, 4, 4, '#ffe27a', true); }
     this.drawParts(c);
+  }
+  /** Décor + lumière du moment, préparés une fois puis recopiés tels quels (refaits chaque heure, 3 fois par seconde la nuit pour les étoiles). */
+  drawBackdrop(c, bg) {
+    const hr = new Date().getHours(); const night = hr >= 20 || hr < 6; const key = `${this.room}|${this.canvas.width}x${this.canvas.height}|${hr}|${night ? Math.floor(this.t * 3) : 0}`;
+    if (key !== this.bgKey) {
+      this.bgKey = key; const cv = this.bgCv || (this.bgCv = document.createElement('canvas')); if (cv.width !== this.canvas.width || cv.height !== this.canvas.height) { cv.width = this.canvas.width; cv.height = this.canvas.height; }
+      const g = cv.getContext('2d'); g.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0); g.imageSmoothingQuality = 'high';
+      const meta = BG[this.room] || { floor: 0.58 }; const f = bg.height * meta.floor;
+      g.drawImage(bg, 0, 0, bg.width, f, 0, 0, W, this.wallH); g.drawImage(bg, 0, f, bg.width, bg.height - f, 0, this.wallH, W, this.H - this.wallH);
+      if (meta.win) this.tintWindow(g, meta); else if (meta.sky) this.tintSky(g);
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.bgCv, 0, 0); c.setTransform(this.dpr * this.scale, 0, 0, this.dpr * this.scale, 0, 0);
+  }
+  drawPet(c, s, now) {
+    const im = img('pet_' + s.style.pet); if (!im) return; const p = this.pet, y = this.petY, moving = p.wait <= 0; const h = 27, w = (im.width / im.height) * h;
+    const hop = moving ? Math.abs(Math.sin(this.t * 9)) * 3.5 : 0; const sq = 1 + Math.sin(this.t * (p.love > 0 ? 12 : 3)) * (p.love > 0 ? 0.06 : 0.025);
+    c.save(); c.translate(p.x, y); ell(c, 0, 0.5, 9, 2.6, 'rgba(60,30,10,.2)'); c.scale(p.dir * (2 - sq), sq); blit(c, im, -w / 2, -h - hop, w, h); c.restore();
+    if (petReady(s, now) && p.love <= 0) heart(c, p.x, y - h - 9 + Math.sin(this.t * 4) * 1.5, 1.25);
   }
   drawRoom(c, th) {
     const wh = this.wallH;
@@ -274,7 +319,7 @@ export class Scene {
     const cloth = this.room === 'tea' && s.equip['tea.1'] && img('equip_tea_1');
     for (const tb of this.tables) {
       const top = cloth || img(`table_${this.room}`);
-      if (top) { const h = 30, w = (top.width / top.height) * h; ell(c, tb.x, tb.y + 14, 14, 4, 'rgba(60,30,10,.15)'); c.drawImage(top, tb.x - w / 2, tb.y + 15 - h, w, h); continue; }
+      if (top) { const h = 30, w = (top.width / top.height) * h; ell(c, tb.x, tb.y + 14, 14, 4, 'rgba(60,30,10,.15)'); blit(c, top, tb.x - w / 2, tb.y + 15 - h, w, h); continue; }
       ell(c, tb.x, tb.y + 13, 15, 5, 'rgba(60,30,10,.15)');
       c.fillStyle = '#c28a55'; rr(c, tb.x - 2.5, tb.y + 2, 5, 12, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.1; c.stroke();
       if (lace) { for (let i = -3; i <= 3; i++) ell(c, tb.x + i * 4.4, tb.y + 7.5 - Math.abs(i) * 0.9, 2.8, 3.4, '#fff', true); }
@@ -317,7 +362,7 @@ export class Scene {
     const wh = this.wallH; const x = 224, y = wh - 2, w = 128, h = 40;
     const furn = (this.room === 'counter' && s.equip['counter.1'] && img('furn_counter_marble')) || img(`furn_${this.room}`);
     if (furn) { // comptoir illustré : vitrine vide, on y pose les pâtisseries
-      const fw = 136, fh = 70, fx = 288 - fw / 2, fy = wh - 7; ell(c, 288, fy + fh, 64, 4, 'rgba(60,30,10,.18)'); c.drawImage(furn, fx, fy, fw, fh);
+      const fw = 136, fh = 70, fx = 288 - fw / 2, fy = wh - 7; ell(c, 288, fy + fh, 64, 4, 'rgba(60,30,10,.18)'); blit(c, furn, fx, fy, fw, fh);
       this.drawDisplay(c, s, 288, fy + fh * 0.53, 32, 25); return;
     }
     c.fillStyle = '#e8b98a'; rr(c, x, y, w, h, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
@@ -334,7 +379,7 @@ export class Scene {
       const lv = E.level(s, id); const px = cx + (i - 1) * gap; const py = cy + Math.sin(this.t * 2 + i) * 0.8;
       c.globalAlpha = lv > 0 ? 1 : 0.28;
       const im = img(`product_${id}`);
-      if (im) { const k = Math.min(size / im.height, (gap - 3) / im.width), hh = im.height * k, ww = im.width * k; c.drawImage(im, px - ww / 2, py - hh / 2, ww, hh); }
+      if (im) { const k = Math.min(size / im.height, (gap - 3) / im.width), hh = im.height * k, ww = im.width * k; blit(c, im, px - ww / 2, py - hh / 2, ww, hh); }
       else { c.font = '17px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(PRODUCT_BY_ID[id].emoji, px, py); }
       c.globalAlpha = 1;
     });
@@ -344,15 +389,16 @@ export class Scene {
     c.fillStyle = '#fff'; rr(c, x - 12, y - 11, 24, 21, 8); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke();
     c.beginPath(); c.moveTo(x - 3, y + 10); c.lineTo(x, y + 15); c.lineTo(x + 3, y + 10); c.closePath(); c.fillStyle = '#fff'; c.fill();
     const im = img(`product_${cu.prod}`);
-    if (im) { const hh = 15, ww = (im.width / im.height) * hh; c.drawImage(im, x - ww / 2, y - 8, ww, hh); }
+    if (im) { const hh = 15, ww = (im.width / im.height) * hh; blit(c, im, x - ww / 2, y - 8, ww, hh); }
     else { c.font = '13px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(PRODUCT_BY_ID[cu.prod].emoji, x, y); }
   }
   drawParts(c) {
     for (const p of this.parts) {
       const a = Math.max(0, Math.min(1, p.life / p.max)); c.globalAlpha = Math.min(1, a * 1.6);
       if (p.type === 'text') { c.font = '800 12px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#fff'; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
-      else if (p.type === 'coin') { const ci = img('ui_coin'); if (ci) c.drawImage(ci, p.x - 6, p.y - 6, 12, 12); else ell(c, p.x, p.y, 4.2, 4.2, '#ffd35a', true); }
-      else if (p.type === 'heart') { c.fillStyle = '#ff6f91'; c.beginPath(); c.arc(p.x - 2.2, p.y, 2.6, 0, Math.PI * 2); c.arc(p.x + 2.2, p.y, 2.6, 0, Math.PI * 2); c.moveTo(p.x - 4.8, p.y + 0.8); c.lineTo(p.x, p.y + 6); c.lineTo(p.x + 4.8, p.y + 0.8); c.fill(); }
+      else if (p.type === 'coin') { const ci = img('ui_coin'); if (ci) blit(c, ci, p.x - 6, p.y - 6, 12, 12); else ell(c, p.x, p.y, 4.2, 4.2, '#ffd35a', true); }
+      else if (p.type === 'heart') heart(c, p.x, p.y);
+      else if (p.type === 'combo') { const z = 15 + 7 * p.k + Math.max(0, p.life - 0.95) * 40; c.font = `800 ${z}px "Baloo 2", system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = OUT; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.k > 0.9 ? '#ff8fb0' : '#ffd35a'; c.fillText(p.text, p.x, p.y); }
       else if (p.type === 'spark') { c.fillStyle = '#fff3a0'; c.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
       else if (p.type === 'conf') { c.fillStyle = p.color; c.fillRect(p.x, p.y, 5, 3); }
       c.globalAlpha = 1;

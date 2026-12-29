@@ -2,6 +2,7 @@
 import { newState, migrate } from './core/state.js';
 import * as E from './core/econ.js';
 import * as M from './core/meta.js';
+import * as X from './core/extras.js';
 import { CFG, ROOMS, ROOM_BY_ID, PRODUCT_BY_ID, SHOP_ITEMS } from './data/content.js';
 import { loadRaw, saveRaw, loadBackup, saveBackup, wipe } from './services/storage.js';
 import { showRewarded, adsAvailable } from './services/ads.js';
@@ -21,7 +22,7 @@ export class Game {
     const now = this.now();
     this.s = migrate(parsed, now);
     this.fresh = !parsed;
-    M.trackDay(this.s, now); M.refreshDaily(this.s, now);
+    M.trackDay(this.s, now); M.refreshDaily(this.s, now); X.refreshSpecial(this.s, now); X.newStyles(this.s);
     const elapsed = (now - this.s.lastSeen) / 1000;
     this.offline = this.s.offlinePending || null;
     if (!this.fresh) this.handleAway(elapsed);
@@ -57,6 +58,8 @@ export class Game {
     if (this.achTimer >= 1) {
       this.achTimer = 0;
       for (const a of M.checkAchievements(this.s)) this.emit('ach', a);
+      for (const u of X.newStyles(this.s)) this.emit('unlock', u);
+      if (X.refreshSpecial(this.s, now)) this.emit('special', { id: this.s.special.id });
       const key = M.dateKey(now);
       if (this.s.daily.key !== key) { M.trackDay(this.s, now); M.refreshDaily(this.s, now); this.emit('newday'); }
     }
@@ -81,10 +84,17 @@ export class Game {
     if (ok) { this.emit('room', { id }); this.save(); } else this.emit('deny');
     return ok;
   }
-  tip(roomId, amount, guest) {
+  tip(roomId, amount, guest, combo = 1) {
+    if (combo > this.s.stats.comboMax) this.s.stats.comboMax = combo;
     E.addCoins(this.s, amount); this.s.stats.taps++; this.emit('tip', { amount });
     const step = E.meetGuest(this.s, guest); if (step) this.emit('guest', { id: guest, step });
   }
+  cuddle() { const c = X.cuddle(this.s, this.now()); if (c) this.emit('cuddle', { coins: c }); return c; }
+  sendDelivery(slot, id) { const ok = X.sendDelivery(this.s, slot, id, this.now()); this.emit(ok ? 'buy' : 'deny'); if (ok) this.save(); return ok; }
+  claimDelivery(slot) { const r = X.claimDelivery(this.s, slot, this.now()); if (r) { this.emit('reward', r); this.save(); } return r; }
+  buyStyle(kind, id) { const ok = X.buyStyle(this.s, kind, id); if (ok) { this.emit('styled'); this.save(); } else { this.emit('toast', { key: 'shop.noHoney' }); this.emit('deny'); } return ok; }
+  wear(kind, id) { const ok = X.wear(this.s, kind, id); if (ok) { this.emit('styled'); this.save(); } return ok; }
+  rename(v) { const n = X.rename(this.s, v); this.save(); return n; }
   goldenAmount() { return E.goldenReward(this.s, this.now()); }
   claimGolden(mult) { const a = this.goldenAmount() * mult; E.addCoins(this.s, a); this.s.stats.goldenTaps++; this.emit('reward', { coins: a }); return a; }
   claimGoal() { const r = M.claimGoal(this.s, this.now()); if (r) this.emit('reward', { ...r.got, goal: true }); return r; }

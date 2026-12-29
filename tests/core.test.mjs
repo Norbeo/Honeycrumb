@@ -132,3 +132,25 @@ test('textes : chaque clé anglaise existe en français, et inversement', async 
 test('affichage : pas de saut « 10.0 » puis « 10 »', async () => {
   const { fmt: f } = await import('../src/core/format.js'); assert.equal(f(9.3), '9.3'); assert.equal(f(9.97), '10'); assert.equal(f(10.4), '10'); assert.equal(f(999.9), '999'); assert.equal(f(0), '0');
 });
+
+test('personnalisation : achat en miel, déblocage en jouant, bonus et nom nettoyé', async () => {
+  const X = await import('../src/core/extras.js'); const Ec = await import('../src/core/econ.js'); const s = newState(0);
+  assert.equal(X.wear(s, 'skin', 'witch'), false); assert.equal(X.buyStyle(s, 'skin', 'witch'), false);
+  const m0 = Ec.permMult(s); s.honey = 100; assert.ok(X.buyStyle(s, 'skin', 'witch')); assert.equal(s.honey, 40); assert.equal(s.style.skin, 'witch');
+  assert.ok(Math.abs(Ec.permMult(s) / m0 - 1.02) < 1e-9); assert.equal(X.buyStyle(s, 'skin', 'witch'), false); assert.equal(s.honey, 40);
+  assert.deepEqual(X.newStyles(s), []); s.stats.taps = 60; assert.deepEqual(X.newStyles(s), [{ kind: 'pet', id: 'cat' }]); assert.deepEqual(X.newStyles(s), []);
+  assert.ok(X.wear(s, 'pet', 'cat')); assert.ok(X.cuddle(s, 1e9) > 0); assert.equal(X.cuddle(s, 1e9 + 1000), 0); assert.ok(X.cuddle(s, 1e9 + 200e3) > 0);
+  assert.equal(X.cleanName('  <img onerror=1>  Chez   Lulu et compagnie '), 'img onerror=1 Chez'); s.lifeEarned = 1e12; Ec.renovate(s); assert.equal(s.style.skin, 'witch');
+});
+test('livraisons : envoi, attente, récompense unique, places', async () => {
+  const X = await import('../src/core/extras.js'); const s = newState(0);
+  assert.equal(X.delivSlots(s), 1); assert.ok(X.sendDelivery(s, 0, 'mid', 1000)); assert.equal(X.sendDelivery(s, 0, 'mid', 1000), false); assert.equal(X.sendDelivery(s, 1, 'mid', 1000), false);
+  assert.equal(X.claimDelivery(s, 0, 3600e3), null); const c = s.coins; const r = X.claimDelivery(s, 0, 3601e3); assert.equal(r.honey, 1); assert.equal(s.coins, c + r.coins); assert.equal(X.claimDelivery(s, 0, 9e9), null);
+  const m = migrate({ ...JSON.parse(JSON.stringify(s)), deliv: 'x', style: null, special: undefined }); assert.deepEqual(m.deliv, [null, null, null]); assert.equal(m.style.skin, 'baker');
+});
+test('recette du jour : x2, une par jour, change le lendemain ; combo plafonné', async () => {
+  const X = await import('../src/core/extras.js'); const Ec = await import('../src/core/econ.js'); const s = newState(0); const day = Date.UTC(2026, 11, 29, 12);
+  assert.equal(X.refreshSpecial(s, day), false); s.products = { roll: 1, croissant: 1, swirl: 1 }; const b = Ec.roomBase(s, 'counter');
+  assert.ok(X.refreshSpecial(s, day)); assert.ok(Ec.roomBase(s, 'counter') > b); const first = s.special.id; assert.equal(X.refreshSpecial(s, day + 1000), false); assert.ok(X.refreshSpecial(s, day + 86400e3)); assert.notEqual(s.special.id, first);
+  assert.equal(Ec.comboMult(1), 1); assert.equal(Ec.comboMult(5), 1.5); assert.equal(Ec.comboMult(50), 2);
+});
