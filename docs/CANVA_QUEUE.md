@@ -34,5 +34,4 @@ Essai autonome : OK (23 déc. 2026, 15 h 13).
 P20 à P22 (24 déc., demande « trop peu de clients différents ») : une par heure, références MAHejuL8RgE + MAHekkkM3Zk. Aucun bleu-vert, turquoise ni vert dans les tenues (se confond avec le fond). Découper avec --seams (sujets qui se frôlent) et --teal <noms> pour toute tenue verte ou bleu-vert. Enfants : ajouter leur nom dans CUST_H (src/render/scene.js), 49 à 50.
 
 ## À déposer sur le PC
-- P24 : art-src/P24_compagnons.png + art-cut/pet_*.png
-- Fiche du store refaite : store/FICHE.md, store/screens/fr et en (8 captures)
+(rien)
